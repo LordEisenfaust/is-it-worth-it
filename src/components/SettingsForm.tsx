@@ -210,15 +210,24 @@ export function SettingsForm({
       {info && (
         <div className="summary" aria-live="polite">
           <h3>{t.settings.summaryTitle(info.year)}</h3>
-          <dl>
-            <dt>{t.settings.annualNet}</dt>
-            <dd>{formatEuro(info.annualNet)}</dd>
-            <dt>{t.settings.workingDaysPerYear}</dt>
-            <dd>{info.workingDaysPerYear}</dd>
-            <dt>{t.settings.hoursPerDay}</dt>
-            <dd>{formatHoursPerDay(info.hoursPerDay)}</dd>
-            <dt>{t.settings.hourlyWage}</dt>
-            <dd>{formatEuro(info.hourlyWage)}</dd>
+          {/* Set like a receipt: one row per pair, the dotted leader is drawn by CSS, the net hourly wage is the total. */}
+          <dl className="receipt">
+            <div>
+              <dt>{t.settings.annualNet}</dt>
+              <dd>{formatEuro(info.annualNet)}</dd>
+            </div>
+            <div>
+              <dt>{t.settings.workingDaysPerYear}</dt>
+              <dd>{info.workingDaysPerYear}</dd>
+            </div>
+            <div>
+              <dt>{t.settings.hoursPerDay}</dt>
+              <dd>{formatHoursPerDay(info.hoursPerDay)}</dd>
+            </div>
+            <div className="receipt-total">
+              <dt>{t.settings.hourlyWage}</dt>
+              <dd>{formatEuro(info.hourlyWage)}</dd>
+            </div>
           </dl>
           <details>
             <summary>{t.settings.holidaysSummary(info.allHolidays.length, info.holidaysOnWorkdays.length)}</summary>

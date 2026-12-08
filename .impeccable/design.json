@@ -294,6 +294,14 @@
       "css": ".ds-card{background:var(--surface,#fff);color:var(--text,#1f2527);border:1px solid var(--line,#d3d6d5);border-radius:.75rem;padding:1rem}.ds-card h2{margin:0 0 .5rem;font-size:1.2rem;line-height:1.2}.ds-card p{margin:0}"
     },
     {
+      "name": "Zusammenfassung (Kassenbon)",
+      "kind": "custom",
+      "refersTo": "receipt",
+      "description": "„So wird gerechnet“ als Kassenbon: Bezeichnung links, gepunktete Führungslinie (leeres Pseudo-Element, nicht vorgelesen), Wert rechts mit gleich breiten Ziffern; der Netto-Stundenlohn als Summe unter einer gestrichelten Linie ohne Eskalationsfarbe. Kein eigener Kasten.",
+      "html": "<dl class=\"ds-receipt\"><div><dt>Jahresnetto</dt><dd>36.000,00 €</dd></div><div><dt>Arbeitstage pro Jahr</dt><dd>223</dd></div><div><dt>Stunden pro Arbeitstag</dt><dd>8</dd></div><div class=\"ds-r-total\"><dt>Netto-Stundenlohn</dt><dd>20,18 €</dd></div></dl>",
+      "css": ".ds-receipt{display:grid;gap:.25rem;margin:0;color:var(--text,#1f2527)}.ds-receipt>div{display:flex;align-items:last baseline;gap:.25rem}.ds-receipt>div::after{content:\"\";order:1;flex:1 0 .75rem;border-bottom:2px dotted var(--border,#7f878a)}.ds-receipt dt{min-width:0}.ds-receipt dd{order:2;margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.ds-r-total{margin-top:.25rem;padding-top:.5rem;border-top:1px dashed var(--border,#7f878a)}.ds-r-total dt{font-weight:600}.ds-r-total dd{font-size:1.125rem}"
+    },
+    {
       "name": "Verdict",
       "kind": "custom",
       "refersTo": "verdict",

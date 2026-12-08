@@ -356,6 +356,39 @@ test("Feiertagsliste zeigt NRW 2026 mit freien Tagen", async ({ page }) => {
   await expect(offDays.first()).toContainText(t.holidays.unityDay);
 });
 
+test("So wird gerechnet ist ein Kassenbon: Wert rechts, Stundenlohn als Summe", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  const list = summary(page).locator("dl");
+
+  // Screen readers still get a plain list of term and value, nothing in between.
+  const rows = [
+    [t.settings.annualNet, "36.000,00\u00a0€"],
+    [t.settings.workingDaysPerYear, "223"],
+    [t.settings.hoursPerDay, "8"],
+    [t.settings.hourlyWage, "20,18\u00a0€"],
+  ];
+  await expect(list.getByRole("term")).toHaveText(rows.map(([term]) => term));
+  await expect(list.getByRole("definition")).toHaveText(rows.map(([, value]) => value));
+
+  // Every value ends at the right edge of the receipt, on the line its (possibly wrapped) term ends on.
+  const listBox = (await list.boundingBox())!;
+  for (const [term] of rows) {
+    const termBox = (await list.getByRole("term").filter({ hasText: term }).boundingBox())!;
+    const valueBox = (await list.getByRole("definition").nth(rows.findIndex(([x]) => x === term)).boundingBox())!;
+    expect(Math.abs(valueBox.x + valueBox.width - (listBox.x + listBox.width))).toBeLessThan(1);
+    expect(valueBox.x).toBeGreaterThan(termBox.x + termBox.width);
+    expect(Math.abs(valueBox.y + valueBox.height - (termBox.y + termBox.height))).toBeLessThan(4);
+  }
+
+  const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+
+  // The net hourly wage is the total: set larger than the other values.
+  const values = list.getByRole("definition");
+  expect(await values.last().evaluate(fontSize)).toBeGreaterThan(await values.first().evaluate(fontSize));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});
+
 /** Past the Erststart into the settings, where the Darstellung and the delete button are. */
 async function openSettingsWithData(page: Page) {
   await setUpSalary(page);
