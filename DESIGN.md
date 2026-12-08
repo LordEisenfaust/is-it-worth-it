@@ -210,7 +210,7 @@ Kühles Graphit und Papiergrau tragen alles, ein Signalorange und eine vierstufi
 - **Headline** (700, 1.25rem, 1.2): nur der App-Name „Lohnt es?“ im Kopf, daneben bzw. darunter der Untertitel in Small.
 - **Title** (700, 1.2rem, 1.2): Kartenüberschriften („Rechner“, „Gehaltsdaten“, „Datenschutz“). Eine dritte Stufe (h3, 1rem) gibt es für Unterabschnitte.
 - **Body** (400, 1rem, 1.5): Fließtext, Kommentare, Eingaben.
-- **Label** (600, 1rem): Feldbeschriftungen, Legenden, Buttons, Segmente, Werte in der Zusammenfassung.
+- **Label** (600, 1rem): Feldbeschriftungen, Legenden, Buttons, Segmente, Werte in der Zusammenfassung (die Summe dort 1.125rem).
 - **Small** (400, 0.875rem): Untertitel, graue Zeile des Verdicts (mit `tabular-nums`), Feldfehler (0.9rem), Hinweise in der Feiertagsliste.
 - **Meta** (400, 0.75rem): Versionszeile der Fußzeile (Version, Commit-Link, GitHub-Logo), zentriert, verblasste Tinte. Die Zeile darunter mit „Vibecoded with ♥ by …“ und dem Spruch steht in Small (0.875rem), weil der Spruch der letzte Eindruck der App ist.
 
@@ -273,6 +273,9 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 ### Navigation
 - **Segment-Umschalter:** Darstellung (System/Hell/Dunkel) und Eingabeart (Monats-/Jahresnetto) als Radio-Gruppen in einem Block; gewählt = Anthrazit. Die Legende ist nur für Screenreader sichtbar. Beide sind `wide` und füllen die ganze Breite; jede Option 2.75rem hoch, 0.5rem Innenabstand seitlich, damit „Monatsnetto | Jahresnetto“ auch bei 320px in einer Reihe bleibt.
 - **Ansichtswechsel:** zwei Buttons („Rechner“, „Einstellungen“) als ein Block über die volle Breite, 2.75rem hoch; die aktuelle Ansicht in Anthrazit mit `aria-current="page"`, die andere transparent mit Stahlrand. Kein Orange: Navigation ist Auswahl, keine Aktion.
+
+### Zusammenfassung (Kassenbon)
+„So wird gerechnet“ in den Gehaltsdaten ist gesetzt wie ein Kassenbon, ohne eigenen Kasten und ohne neue Farbe. Eine Beschreibungsliste, jedes Paar aus Begriff und Wert in einer Zeile: Bezeichnung links in Body, Wert rechtsbündig in Label (600) mit `tabular-nums`, nie umbrochen; dazwischen eine gepunktete Führungslinie (2px gepunktet Stahl, mindestens 0.75rem lang). Die Führungslinie ist ein leeres Pseudo-Element, kein Zeichen im Text: Screenreader hören nur Begriff und Wert. Eine lange Bezeichnung bricht um, Führungslinie und Wert stehen dann auf ihrer letzten Zeile. Vor dem Netto-Stundenlohn liegt eine volle Summenlinie im Stil der Abrisslinie (1px gestrichelt Stahl, ohne Eskalationsfarbe); er steht darunter als Summe, Bezeichnung in Label-Gewicht, Betrag etwas größer (1.125rem). Die Feiertagsliste bleibt darunter aufklappbar.
 
 ### Verdict (Signature Component)
 Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1.5rem unter dem Betragsfeld, damit dessen Fokusring der Linie nicht zu nahe kommt. Selbst keine Live-Region: Screenreader hören das Ergebnis über eine versteckte Statuszeile (`#calc-announce`), die erst 700 ms nach dem letzten Tastendruck nachzieht, bei „Fertig“ sofort. Drei Inhalte:
