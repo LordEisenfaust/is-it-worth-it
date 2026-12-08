@@ -94,6 +94,23 @@ test("Preise wie im Laden werden verstanden, beim Tippen blitzt kein Fehler auf"
   }
 });
 
+test("„Fertig“ auf der Tastatur schließt sie und lässt das Urteil stehen", async ({ page }) => {
+  await setUpSalary(page);
+  const amount = page.getByLabel(t.calculator.amountLabel);
+  await expect(amount).toHaveAttribute("enterkeyhint", "done");
+  await amount.fill("1599");
+  await amount.press("Enter");
+  await expect(amount).not.toBeFocused();
+  await expect(result(page)).toHaveClass(/level-4/);
+  await expect(result(page)).toBeInViewport();
+});
+
+test("Ein Minus bekommt einen eigenen Hinweis", async ({ page }) => {
+  await setUpSalary(page);
+  await page.getByLabel(t.calculator.amountLabel).fill("-49,99");
+  await expect(result(page)).toContainText(t.validation.amountNegative);
+});
+
 test("Mehr Monatsgehälter machen die Stunde wertvoller", async ({ page }) => {
   await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
   const months = page.getByLabel(t.settings.monthsLabel);

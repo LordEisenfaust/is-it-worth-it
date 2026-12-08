@@ -27,12 +27,20 @@ export function parseNumber(input: string): number {
   return NaN;
 }
 
+/** "-5", "€ -50" or "-1.299,-": a number apart from its minus sign, which deserves its own message. */
+function isNegativeNumber(input: string): boolean {
+  const text = input.replace(/\s/g, "").replace(/^(?:€|euro?)/i, "");
+  return text.startsWith("-") && Number.isFinite(parseNumber(text.slice(1)));
+}
+
 export type ParsedAmount = { ok: true; amount: number } | { ok: false; error: string };
 
 export function parseAmount(input: string): ParsedAmount {
   if (input.trim() === "") return { ok: false, error: t.validation.amountMissing };
   const amount = parseNumber(input);
-  if (!Number.isFinite(amount)) return { ok: false, error: t.validation.amountInvalid };
+  if (!Number.isFinite(amount)) {
+    return { ok: false, error: isNegativeNumber(input) ? t.validation.amountNegative : t.validation.amountInvalid };
+  }
   if (amount <= 0) return { ok: false, error: t.validation.amountZero };
   if (amount > 1e12) return { ok: false, error: t.validation.amountTooLarge };
   return { ok: true, amount };
