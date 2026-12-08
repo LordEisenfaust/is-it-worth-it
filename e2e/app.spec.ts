@@ -105,6 +105,31 @@ test("„Fertig“ auf der Tastatur schließt sie und lässt das Urteil stehen",
   await expect(result(page)).toBeInViewport();
 });
 
+test("Screenreader hören das Urteil erst nach einer Tipp-Pause, mit „Fertig“ sofort", async ({ page }) => {
+  await setUpSalary(page);
+  const amount = page.getByLabel(t.calculator.amountLabel);
+  const announce = page.locator("#calc-announce");
+  await expect(announce).toHaveAttribute("role", "status");
+  // The visible result is no live region, and the field points to it only for a hint, not for every verdict.
+  await expect(result(page)).not.toHaveAttribute("aria-live");
+  await expect(amount).not.toHaveAttribute("aria-describedby");
+
+  await amount.fill("600");
+  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Arbeitstage und 6 Stunden"));
+  const level3 = t.verdict.level3Headline("3 Arbeitstage und 6 Stunden");
+  await expect(announce).not.toContainText(level3);
+  await expect(announce).toContainText(level3);
+
+  // "Fertig" does not wait for the pause (well below the delay of 700 ms).
+  await amount.fill("2000");
+  await amount.press("Enter");
+  await expect(announce).toContainText(t.verdict.level4Headline("12 Arbeitstage und 3 Stunden"), { timeout: 400 });
+
+  await amount.fill("abc");
+  await expect(amount).toHaveAttribute("aria-describedby", "calc-status");
+  await expect(announce).toHaveText(t.validation.amountInvalid);
+});
+
 test("Ein Minus bekommt einen eigenen Hinweis", async ({ page }) => {
   await setUpSalary(page);
   await page.getByLabel(t.calculator.amountLabel).fill("-49,99");
