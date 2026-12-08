@@ -14,7 +14,7 @@ const currentYear = () => new Date().getFullYear();
 
 export function App() {
   const [state, dispatch] = useReducer(appReducer, undefined, () => initAppState(loadPreferences(), currentYear()));
-  const { draft, theme, view, touched } = state;
+  const { draft, theme, view, touched, firstStart } = state;
 
   useEffect(() => savePreferences({ draft, theme }), [draft, theme]);
   useEffect(() => applyTheme(theme, document.documentElement), [theme]);
@@ -30,8 +30,13 @@ export function App() {
     setCalculatorFocus((n) => n + 1);
   };
 
-  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand.
-  const deleteEverything = () => dispatch({ type: "reset", preferences: resetPreferences() });
+  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand. The delete button
+  // disappears with the data (Erststart again), so the focus moves to the top of the now empty form.
+  const [settingsFocus, setSettingsFocus] = useState(0);
+  const deleteEverything = () => {
+    dispatch({ type: "reset", preferences: resetPreferences() });
+    setSettingsFocus((n) => n + 1);
+  };
 
   return (
     <>
@@ -73,12 +78,17 @@ export function App() {
               onChange={(edited) => dispatch({ type: "editDraft", draft: edited })}
               onTouch={(input) => dispatch({ type: "touch", input })}
               onShowCalculator={showCalculator}
+              firstStart={firstStart}
+              focusRequest={settingsFocus}
             />
-            <section aria-labelledby="theme-title" className="card">
-              <h2 id="theme-title">{t.theme.legend}</h2>
-              <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
-            </section>
-            <PrivacyPanel onDeleteAll={deleteEverything} />
+            {/* Erststart: only what leads to the first verdict, plus the promise that the salary stays here. */}
+            {!firstStart && (
+              <section aria-labelledby="theme-title" className="card">
+                <h2 id="theme-title">{t.theme.legend}</h2>
+                <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
+              </section>
+            )}
+            <PrivacyPanel onDeleteAll={deleteEverything} canDelete={!firstStart} />
           </div>
         )}
       </main>

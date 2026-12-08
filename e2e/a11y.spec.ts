@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { de as t } from "../src/i18n/de";
+import { KEYS } from "../src/lib/preferences";
 
 // Same fixed date as app.spec.ts, so the settings summary and the holiday list look the same every run.
 const NOW = new Date("2026-10-01T12:00:00+02:00");
@@ -16,12 +17,13 @@ async function expectNoViolations(page: Page) {
   expect(summary).toEqual([]);
 }
 
-// "System" in light and dark checks the media query, "Dunkel" checks the manual switch (data-theme).
+// "System" in light and dark checks the media query, "Dunkel" checks the manual choice (data-theme). The switch
+// is not shown in the Erststart, so the manual choice is stored before the app starts.
 const themes = [
   { name: "hell (System)", colorScheme: "light", pick: null },
   { name: "dunkel (System)", colorScheme: "dark", pick: null },
-  { name: "dunkel (manuell)", colorScheme: "light", pick: t.theme.dark },
-  { name: "hell (manuell)", colorScheme: "dark", pick: t.theme.light },
+  { name: "dunkel (manuell)", colorScheme: "light", pick: "dark" },
+  { name: "hell (manuell)", colorScheme: "dark", pick: "light" },
 ] as const;
 
 for (const theme of themes) {
@@ -29,8 +31,10 @@ for (const theme of themes) {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ colorScheme: theme.colorScheme });
       await page.clock.setFixedTime(NOW);
+      if (theme.pick) {
+        await page.addInitScript(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [KEYS.theme, theme.pick]);
+      }
       await page.goto("/");
-      if (theme.pick) await page.getByLabel(theme.pick, { exact: true }).check();
     });
 
     test("Einstellungen mit Fehler, Übersicht und Feiertagsliste", async ({ page }) => {
@@ -44,6 +48,14 @@ for (const theme of themes) {
       await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
       await page.getByText(t.settings.holidaysSummary(11, 8)).click();
       await expect(page.locator(".holidays li").first()).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test("Einstellungen nach dem Erststart: Darstellung und Löschen", async ({ page }) => {
+      await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+      await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+      await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+      await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toBeVisible();
       await expectNoViolations(page);
     });
 

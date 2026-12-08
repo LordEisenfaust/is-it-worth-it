@@ -400,6 +400,24 @@ button.danger {
   outline-offset: 2px;
 }
 
+/* Erststart: the first result right below the net salary, set off by full-width hairlines, not a box. */
+.first-step {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0 1rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.first-step-wage {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.25rem;
+}
+
+.first-step .to-calculator {
+  margin-top: 0.75rem;
+}
+
 /* The one real action of the settings: filled orange, full width at the end of the Gehaltsdaten card. */
 .to-calculator {
   width: 100%;

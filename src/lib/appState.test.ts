@@ -15,6 +15,7 @@ describe("initAppState", () => {
     expect([...state.touched]).toEqual([]);
     expect(state.draft).toEqual(defaultDraft);
     expect(state.theme).toBe("system");
+    expect(state.firstStart).toBe(true);
   });
 
   it("startet mit eigenen, nutzbaren Daten im Rechner, alles berührt", () => {
@@ -22,12 +23,14 @@ describe("initAppState", () => {
     expect(state.view).toBe("calculator");
     expect([...state.touched].sort()).toEqual(everyInput);
     expect(state.theme).toBe("dark");
+    expect(state.firstStart).toBe(false);
   });
 
   it("startet mit eigenen, nicht nutzbaren Daten in den Einstellungen, alles berührt", () => {
     const state = initAppState({ draft: { ...own, workdays: [] }, theme: "system" }, 2026);
     expect(state.view).toBe("settings");
     expect([...state.touched].sort()).toEqual(everyInput);
+    expect(state.firstStart).toBe(true);
   });
 });
 
@@ -38,6 +41,7 @@ describe("appReducer", () => {
     theme: "dark",
     view: "calculator",
     touched: new Set(["net", "weeklyHours"]),
+    firstStart: false,
   };
 
   it("„Alle Daten löschen“ übernimmt die frischen Werte, nichts berührt, Ansicht bleibt", () => {
@@ -46,6 +50,15 @@ describe("appReducer", () => {
     expect(state.theme).toBe("system");
     expect([...state.touched]).toEqual([]);
     expect(state.view).toBe("calculator");
+    expect(state.firstStart).toBe(true);
+  });
+
+  it("Erststart endet mit dem ersten Wechsel in den Rechner, nicht mit dem Wechsel in die Einstellungen", () => {
+    const first: AppState = { ...running, view: "settings", firstStart: true };
+    expect(appReducer(first, { type: "showView", view: "settings" }).firstStart).toBe(true);
+    const calculator = appReducer(first, { type: "showView", view: "calculator" });
+    expect(calculator.firstStart).toBe(false);
+    expect(appReducer(calculator, { type: "showView", view: "settings" }).firstStart).toBe(false);
   });
 
   it("Entwurf ändern lässt die berührten Eingaben stehen", () => {

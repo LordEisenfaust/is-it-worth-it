@@ -179,20 +179,50 @@ test("Das Nettofeld trägt in beiden Eingabearten ein Euro-Zeichen", async ({ pa
   await expect(sign).toBeVisible();
 });
 
-test("Erststart: Mit gültigen Gehaltsdaten führt ein Button zum Rechner und das Betragsfeld hat den Fokus", async ({ page }) => {
-  const toCalculator = page.getByRole("button", { name: t.settings.toCalculator });
-  await expect(toCalculator).toBeHidden();
+test("Erststart: Mit gültigen Gehaltsdaten führt ein Button direkt unter dem Netto zum Rechner, das Betragsfeld hat den Fokus", async ({ page }) => {
+  const firstStep = page.locator(".first-step");
+  await expect(firstStep).toBeHidden();
+  await expect(page.getByRole("button", { name: t.settings.toCalculator })).toHaveCount(0);
   await expect(page.getByLabel(t.calculator.amountLabel)).not.toBeFocused();
 
   await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
-  await toCalculator.click();
+  // 3000 € × 12 / (223 days × 8 h) = 20,18 €/h, right below the net salary, before the other fields.
+  await expect(firstStep).toContainText(t.settings.firstStartWage("20,18 €"));
+  const order = await page.evaluate(() => {
+    const step = document.querySelector(".first-step")!;
+    const net = document.getElementById("net")!;
+    const hours = document.getElementById("weekly-hours")!;
+    const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    return { afterNet: follows(net, step), beforeHours: follows(step, hours) };
+  });
+  expect(order).toEqual({ afterNet: true, beforeHours: true });
+
+  await firstStep.getByRole("button", { name: t.settings.toCalculator }).click();
   await expect(page.getByRole("heading", { name: t.settings.title })).toBeHidden();
   await expect(page.getByLabel(t.calculator.amountLabel)).toBeFocused();
 
-  // Also via the navigation, after a detour to the settings.
+  // The Erststart is over: back in the settings only the button below the summary is left.
   await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(firstStep).toHaveCount(0);
+  await expect(page.getByRole("button", { name: t.settings.toCalculator })).toHaveCount(1);
+  // Also via the navigation, after a detour to the settings.
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(page.getByLabel(t.calculator.amountLabel)).toBeFocused();
+});
+
+test("Erststart zeigt weder Darstellung noch Löschen, erst nach dem ersten Wechsel in den Rechner", async ({ page }) => {
+  const theme = page.getByRole("heading", { name: t.theme.legend });
+  const deleteAll = page.getByRole("button", { name: t.privacy.deleteButton });
+  await expect(page.getByText(t.privacy.text)).toBeVisible();
+  await expect(theme).toHaveCount(0);
+  await expect(deleteAll).toHaveCount(0);
+
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await expect(theme).toHaveCount(0);
+  await setUpSalary(page);
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(theme).toBeVisible();
+  await expect(deleteAll).toBeVisible();
 });
 
 test("Mit gespeicherten Gehaltsdaten startet der Rechner ohne Fokus im Betragsfeld", async ({ page }) => {
@@ -279,12 +309,20 @@ test("Feiertagsliste zeigt NRW 2026 mit freien Tagen", async ({ page }) => {
   await expect(offDays.first()).toContainText(t.holidays.unityDay);
 });
 
+/** Past the Erststart into the settings, where the Darstellung and the delete button are. */
+async function openSettingsWithData(page: Page) {
+  await setUpSalary(page);
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+}
+
 test("Darstellung lässt sich umschalten und wird gemerkt", async ({ page }) => {
+  await openSettingsWithData(page);
   const root = page.locator("html");
   await page.getByLabel(t.theme.dark, { exact: true }).check();
   await expect(root).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
   await page.getByLabel(t.theme.system, { exact: true }).check();
   await expect(root).not.toHaveAttribute("data-theme");
 });
@@ -294,6 +332,7 @@ test.describe("Startskript", () => {
   test.use({ serviceWorkers: "block" });
 
   test("setzt eine gespeicherte Darstellung schon ohne das JavaScript der App", async ({ page }) => {
+    await openSettingsWithData(page);
     await page.getByLabel(t.theme.dark, { exact: true }).check();
     // Applied means the effects ran, so the choice is saved before the reload.
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -305,8 +344,8 @@ test.describe("Startskript", () => {
   });
 });
 
-test("Alle Daten löschen leert den Speicher vollständig", async ({ page }) => {
-  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+test("Alle Daten löschen leert den Speicher vollständig und beginnt wieder mit dem Erststart", async ({ page }) => {
+  await openSettingsWithData(page);
   await page.getByLabel(t.theme.dark, { exact: true }).check();
   await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(1);
 
@@ -321,10 +360,14 @@ test("Alle Daten löschen leert den Speicher vollständig", async ({ page }) => 
   await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
   await expect.poll(() => storageKeys(page)).toEqual([]);
+  // The button is gone with the data; the focus moves to the top of the empty form instead of getting lost.
+  await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t.theme.legend })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
 });
 
 test("Wer das Löschen abbricht, behält seine Daten", async ({ page }) => {
-  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await openSettingsWithData(page);
   await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(0);
   const before = await storageKeys(page);
 
