@@ -387,10 +387,6 @@ button.danger {
 /* Raised, so the neighbour's border does not cover its edge (2px in dark mode). */
 .segmented input:checked + span {
   position: relative;
-  background: var(--selected);
-  border-color: var(--selected-edge);
-  border-width: var(--selected-edge-width);
-  color: var(--on-selected);
 }
 
 .segmented input:focus-visible + span {
@@ -428,13 +424,6 @@ button.danger {
   text-align: center;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-}
-
-.day input:checked + span {
-  background: var(--selected);
-  border-color: var(--selected-edge);
-  border-width: var(--selected-edge-width);
-  color: var(--on-selected);
 }
 
 .day input:focus-visible + span {
@@ -586,6 +575,12 @@ button.danger {
 
 .view-nav .view-tab[aria-current="page"] {
   position: relative;
+}
+
+/* The selected state, the same for segmented controls, weekday chips and the current view. */
+.segmented input:checked + span,
+.day input:checked + span,
+.view-nav .view-tab[aria-current="page"] {
   background: var(--selected);
   border-color: var(--selected-edge);
   border-width: var(--selected-edge-width);

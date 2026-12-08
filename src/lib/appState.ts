@@ -29,8 +29,14 @@ export interface AppState {
    */
   entryDraft?: SettingsDraft;
   /**
+   * Just reverted by "Änderungen zurücksetzen": the status line says so until the next edit, touch, choice of
+   * theme, switch of view or deletion.
+   */
+  reverted: boolean;
+  /**
    * The Löschstand: what "Alle Daten löschen" removed, kept only in memory so the deletion can be undone for a
-   * moment. Dropped by the undo, by its timeout, by any edit of the draft, a choice of theme and any switch of view.
+   * moment. Dropped by the undo, by its timeout, by any edit of the draft, a choice of theme and any switch of view
+   * (not by tapping the view already shown).
    */
   deleted?: DeletedState;
 }
@@ -50,6 +56,7 @@ export function initAppState({ draft, theme }: Preferences, year: number): AppSt
     view: usable ? "calculator" : "settings",
     touched: new Set(isDefaultDraft(draft) ? [] : ALL_INPUTS),
     firstStart: !usable,
+    reverted: false,
   };
 }
 
@@ -61,21 +68,25 @@ export type AppAction =
   /** "Änderungen zurücksetzen": back to the Stand beim Betreten; a no-op without one. */
   | { type: "revertDraft" }
   /** "Alle Daten löschen": `preferences` are the fresh defaults from `resetPreferences`, which clears the storage. */
-  | { type: "reset"; preferences: Preferences }
+  | { type: "deleteAll"; preferences: Preferences }
   /** "Löschen rückgängig": back to the Löschstand, Erststart over; a no-op without one. */
-  | { type: "undoReset" }
-  /** "Rückgängig verwerfen" (the time for the undo is up): the deletion becomes final. */
-  | { type: "dropUndo" };
+  | { type: "undoDelete" }
+  /** The time for "Rückgängig" is up: the deletion becomes final. */
+  | { type: "expireUndo" };
 
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "editDraft":
-      return { ...state, draft: action.draft, deleted: undefined };
+      return { ...state, draft: action.draft, reverted: false, deleted: undefined };
     case "touch":
-      return state.touched.has(action.input) ? state : { ...state, touched: new Set([...state.touched, action.input]) };
+      return state.touched.has(action.input)
+        ? { ...state, reverted: false }
+        : { ...state, touched: new Set([...state.touched, action.input]), reverted: false };
     case "chooseTheme":
-      return { ...state, theme: action.theme, deleted: undefined };
+      return { ...state, theme: action.theme, reverted: false, deleted: undefined };
     case "showView": {
+      // Tapping the view already shown is no switch: Stand beim Betreten, Löschstand and status line stay.
+      if (action.view === state.view) return state;
       // Reaching the calculator ends the Erststart, whichever way (button or navigation).
       const firstStart = state.firstStart && action.view !== "calculator";
       return {
@@ -83,12 +94,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         view: action.view,
         firstStart,
         entryDraft: entryDraftFor(state, action.view, firstStart),
+        reverted: false,
         deleted: undefined,
       };
     }
     case "revertDraft":
-      return state.entryDraft ? { ...state, draft: state.entryDraft } : state;
-    case "reset":
+      return state.entryDraft ? { ...state, draft: state.entryDraft, reverted: true } : state;
+    case "deleteAll":
       // Like a first visit, but the user stays where the delete button is.
       return {
         ...state,
@@ -97,19 +109,19 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         theme: action.preferences.theme,
         touched: new Set(),
         firstStart: true,
+        reverted: false,
         deleted: { draft: state.draft, theme: state.theme, touched: state.touched, entryDraft: state.entryDraft },
       };
-    case "undoReset":
+    case "undoDelete":
       return state.deleted ? { ...state, ...state.deleted, firstStart: false, deleted: undefined } : state;
-    case "dropUndo":
+    case "expireUndo":
       return state.deleted ? { ...state, deleted: undefined } : state;
   }
 }
 
-/** Remembered on entering the settings (kept while staying there), never in the Erststart, dropped elsewhere. */
+/** Remembered on entering the settings, never in the Erststart, dropped on leaving them. */
 function entryDraftFor(state: AppState, view: View, firstStart: boolean): SettingsDraft | undefined {
-  if (view !== "settings" || firstStart) return undefined;
-  return state.view === "settings" && state.entryDraft ? state.entryDraft : state.draft;
+  return view === "settings" && !firstStart ? state.draft : undefined;
 }
 
 /** Whether "Änderungen zurücksetzen" has something to do: the draft differs from the Stand beim Betreten. */
@@ -118,6 +130,6 @@ export function canRevert(state: AppState): boolean {
 }
 
 /** Whether "Rückgängig" is offered: right after "Alle Daten löschen", until the deletion becomes final. */
-export function canUndoReset(state: AppState): boolean {
+export function canUndoDelete(state: AppState): boolean {
   return state.deleted !== undefined;
 }

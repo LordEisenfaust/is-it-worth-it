@@ -496,10 +496,10 @@ test("Alle Daten löschen leert den Speicher sofort, ohne Browser-Dialog, und be
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
   await expect(page.getByRole("status").filter({ hasText: t.privacy.deleted })).toBeVisible();
   await expect(undoButton(page)).toBeVisible();
-  // The button is gone with the data; the focus moves to the top of the empty form instead of getting lost.
+  // The button is gone with the data; the focus moves to "Rückgängig", which takes its place.
   await expect(deleteButton(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: t.theme.legend })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  await expect(undoButton(page)).toBeFocused();
   expect(dialogs).toEqual([]);
 });
 
@@ -531,11 +531,15 @@ test.describe("Frist für Rückgängig", () => {
     await openSettingsWithData(page);
   });
 
-  test("ohne Rückgängig ist nach Ablauf alles gelöscht und der Knopf weg", async ({ page }) => {
+  test("ohne Rückgängig ist nach Ablauf alles gelöscht und der Knopf weg, auch wenn er per Maus den Fokus hat", async ({
+    page,
+  }) => {
     await deleteButton(page).click();
-    await expect(undoButton(page)).toBeVisible();
+    await expect(undoButton(page)).toBeFocused();
     await page.clock.runFor(10_000);
     await expect(undoButton(page)).toHaveCount(0);
+    // The focus does not fall back to the page, but goes to the top of the empty form.
+    await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
     await expect(page.getByText(t.privacy.deleted)).toHaveCount(0);
     await expect(deleteButton(page)).toHaveCount(0);
     expect(await storageKeys(page)).toEqual([]);
@@ -543,13 +547,32 @@ test.describe("Frist für Rückgängig", () => {
     await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
   });
 
-  test("die Frist pausiert, solange Rückgängig den Fokus hat", async ({ page }) => {
-    await deleteButton(page).click();
-    await undoButton(page).focus();
+  test("wer per Tastatur löscht, landet auf Rückgängig, und die Frist pausiert, solange es den Fokus hat", async ({
+    page,
+  }) => {
+    await deleteButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(undoButton(page)).toBeFocused();
     await page.clock.runFor(30_000);
     await expect(undoButton(page)).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("3000");
+    await expect(deleteButton(page)).toBeFocused();
+  });
+
+  test("ohne Fokus läuft die Frist auch nach dem Löschen per Tastatur ab", async ({ page }) => {
+    await deleteButton(page).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Shift+Tab");
+    await expect(undoButton(page)).not.toBeFocused();
+    await page.clock.runFor(10_000);
+    await expect(undoButton(page)).toHaveCount(0);
+  });
+
+  test("ein erneuter Tipp auf „Einstellungen“ lässt Rückgängig stehen", async ({ page }) => {
+    await deleteButton(page).click();
+    await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+    await expect(undoButton(page)).toBeVisible();
   });
 
   test("wer nach dem Löschen etwas eingibt, macht das Löschen endgültig", async ({ page }) => {

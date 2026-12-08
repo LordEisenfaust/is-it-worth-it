@@ -35,10 +35,15 @@ interface Props {
   onShowCalculator: () => void;
   /** Erststart: the way on to the calculator also sits right below the net salary, the one field without a default. */
   firstStart: boolean;
+  revert: Revert;
+}
+
+/** "Änderungen zurücksetzen" below the form. */
+interface Revert {
   /** The draft differs from the Stand beim Betreten: shows "schon gespeichert" and the way back. */
-  canRevert: boolean;
+  possible: boolean;
   /** Just reverted: the status line says so until the next change. */
-  reverted: boolean;
+  done: boolean;
   onRevert: () => void;
 }
 
@@ -50,9 +55,7 @@ export function SettingsForm({
   onTouch,
   onShowCalculator,
   firstStart,
-  canRevert,
-  reverted,
-  onRevert,
+  revert,
 }: Props) {
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
@@ -256,17 +259,17 @@ export function SettingsForm({
         !outcome.ok && (
           <p className="pending">{t.settings.pending(t.settings.fieldNames[firstInvalidField(outcome.errors)])}</p>
         )}
-      {canRevert && (
+      {revert.possible && (
         <p className="revert-line">
           {t.settings.revertSaved}{" "}
-          <button type="button" className="text-link" onClick={onRevert}>
+          <button type="button" className="text-link" onClick={revert.onRevert}>
             {t.settings.revertLink}
           </button>
         </p>
       )}
       {/* Always rendered, so screen readers pick up the message when it appears. */}
       <p className="revert-line" role="status">
-        {reverted ? t.settings.reverted : ""}
+        {revert.done ? t.settings.reverted : ""}
       </p>
       {info && (
         <button type="button" className="to-calculator" onClick={onShowCalculator}>
