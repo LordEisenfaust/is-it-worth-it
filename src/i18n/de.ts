@@ -169,7 +169,10 @@ export const de = {
       "Deine Eingaben verlassen nie deinen Browser. Sie werden nur hier auf diesem Gerät gespeichert. " +
       "Es gibt keinen Login, kein Tracking und keinen Server, der deine Daten sieht.",
     deleteButton: "Alle gespeicherten Daten löschen",
-    deleteConfirm: "Wirklich alle gespeicherten Daten (Gehaltsdaten, Darstellung) löschen?",
+    /** For about 10 seconds after deleting, in place of the delete button (a status message). */
+    deleted: "Alles gelöscht.",
+    /** Next to "Alles gelöscht.": brings back Gehaltsdaten and Darstellung and saves them again. */
+    undoButton: "Rückgängig",
   },
 
   footer: {

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { Calculator } from "./components/Calculator";
-import { PrivacyPanel } from "./components/PrivacyPanel";
+import { DELETE_BUTTON_ID, PrivacyPanel } from "./components/PrivacyPanel";
 import { FIELD_INPUT_IDS, SettingsForm } from "./components/SettingsForm";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { t } from "./i18n";
-import { appReducer, canRevert, initAppState, type View } from "./lib/appState";
+import { appReducer, canRevert, canUndoReset, initAppState, type View } from "./lib/appState";
 import { loadPreferences, resetPreferences, savePreferences } from "./lib/preferences";
 import { evaluateSettings, visibleErrors } from "./lib/settings";
 import { applyTheme } from "./lib/theme";
@@ -50,11 +50,19 @@ export function App() {
     setFocusTarget(target);
   };
 
-  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand. The delete button
-  // disappears with the data (Erststart again), so the focus moves to the top of the now empty form.
+  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand, which keeps the
+  // Löschstand in memory for "Rückgängig". The delete button disappears with the data (Erststart again), so the
+  // focus moves to the top of the now empty form.
   const deleteEverything = () => {
     dispatch({ type: "reset", preferences: resetPreferences() });
+    setReverted(false);
     setFocusTarget("settings-title");
+  };
+
+  // Gehaltsdaten and Darstellung come back (and are saved again); the user carries on at the delete button.
+  const undoDelete = () => {
+    dispatch({ type: "undoReset" });
+    setFocusTarget(DELETE_BUTTON_ID);
   };
 
   // The draft is back to the Stand beim Betreten (and saved as always); the focus goes to the top of the form.
@@ -123,7 +131,13 @@ export function App() {
                 <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
               </section>
             )}
-            <PrivacyPanel onDeleteAll={deleteEverything} canDelete={!firstStart} />
+            <PrivacyPanel
+              onDeleteAll={deleteEverything}
+              canDelete={!firstStart}
+              canUndo={canUndoReset(state)}
+              onUndo={undoDelete}
+              onUndoExpired={() => dispatch({ type: "dropUndo" })}
+            />
           </div>
         )}
       </main>

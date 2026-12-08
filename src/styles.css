@@ -255,6 +255,19 @@ button.danger {
   border-color: var(--danger);
 }
 
+/* "Alles gelöscht." with "Rückgängig", in place of the delete button for a moment. The status stays rendered
+   (empty) so screen readers announce it; empty, the line takes no room. */
+.undo-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.undo-line p {
+  margin: 0;
+}
+
 /* The verdict is printed below a tear line, like the total on a receipt. It is the loudest element of the app:
    the headline grows with the level, and so does the tear line (thicker, warmer). Text colours never change. */
 /* 1.5rem below the amount field (collapsing with its 1rem margin): the field keeps its focus ring while typing, and the ring (3px + 2px gap)
