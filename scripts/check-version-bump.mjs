@@ -11,12 +11,12 @@ if (!base) {
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
-// Documentation, CI configuration and tests do not change the app, so they need no new version.
+// Documentation, CI configuration, design-tool context and tests do not change the app, so they need no new version.
 const exempt = (file) =>
   file.endsWith(".md") ||
   file.endsWith(".test.ts") ||
   file === "playwright.config.ts" ||
-  /^(docs|e2e|\.github|\.claude)\//.test(file);
+  /^(docs|e2e|\.github|\.claude|\.impeccable)\//.test(file);
 
 const changed = git("diff", "--name-only", `${base}...HEAD`).split("\n").filter(Boolean);
 const relevant = changed.filter((file) => !exempt(file));

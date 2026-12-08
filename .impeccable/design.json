@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T12:16:35.337Z",
+  "title": "Design System: Lohnt es?",
+  "extensions": {
+    "colorMeta": {
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signalorange",
+        "tonalRamp": [
+          "oklch(15% 0.068 48)",
+          "oklch(25% 0.068 48)",
+          "oklch(35% 0.170 48)",
+          "oklch(45% 0.170 48)",
+          "oklch(55% 0.170 48)",
+          "oklch(70% 0.170 48)",
+          "oklch(85% 0.170 48)",
+          "oklch(95% 0.068 48)"
+        ]
+      },
+      "burnt-orange": {
+        "role": "primary",
+        "displayName": "Gebranntes Orange",
+        "tonalRamp": [
+          "oklch(15% 0.056 45)",
+          "oklch(25% 0.056 45)",
+          "oklch(35% 0.140 45)",
+          "oklch(45% 0.140 45)",
+          "oklch(55% 0.140 45)",
+          "oklch(70% 0.140 45)",
+          "oklch(85% 0.140 45)",
+          "oklch(95% 0.056 45)"
+        ]
+      },
+      "anthracite": {
+        "role": "secondary",
+        "displayName": "Anthrazit",
+        "tonalRamp": [
+          "oklch(15% 0.004 215)",
+          "oklch(25% 0.004 215)",
+          "oklch(35% 0.010 215)",
+          "oklch(45% 0.010 215)",
+          "oklch(55% 0.010 215)",
+          "oklch(70% 0.010 215)",
+          "oklch(85% 0.010 215)",
+          "oklch(95% 0.004 215)"
+        ]
+      },
+      "receipt-red": {
+        "role": "tertiary",
+        "displayName": "Belegrot",
+        "tonalRamp": [
+          "oklch(15% 0.068 27)",
+          "oklch(25% 0.068 27)",
+          "oklch(35% 0.170 27)",
+          "oklch(45% 0.170 27)",
+          "oklch(55% 0.170 27)",
+          "oklch(70% 0.170 27)",
+          "oklch(85% 0.170 27)",
+          "oklch(95% 0.068 27)"
+        ]
+      },
+      "warning-ochre": {
+        "role": "tertiary",
+        "displayName": "Warnocker",
+        "tonalRamp": [
+          "oklch(15% 0.056 90)",
+          "oklch(25% 0.056 90)",
+          "oklch(35% 0.140 90)",
+          "oklch(45% 0.140 90)",
+          "oklch(55% 0.140 90)",
+          "oklch(70% 0.140 90)",
+          "oklch(85% 0.140 90)",
+          "oklch(95% 0.056 90)"
+        ]
+      },
+      "paper-grey": {
+        "role": "neutral",
+        "displayName": "Papiergrau",
+        "tonalRamp": [
+          "oklch(15% 0.002 110)",
+          "oklch(25% 0.002 110)",
+          "oklch(35% 0.004 110)",
+          "oklch(45% 0.004 110)",
+          "oklch(55% 0.004 110)",
+          "oklch(70% 0.004 110)",
+          "oklch(85% 0.004 110)",
+          "oklch(95% 0.002 110)"
+        ]
+      },
+      "receipt-white": {
+        "role": "neutral",
+        "displayName": "Belegweiß",
+        "tonalRamp": [
+          "oklch(15% 0.000 110)",
+          "oklch(25% 0.000 110)",
+          "oklch(35% 0.000 110)",
+          "oklch(45% 0.000 110)",
+          "oklch(55% 0.000 110)",
+          "oklch(70% 0.000 110)",
+          "oklch(85% 0.000 110)",
+          "oklch(95% 0.000 110)"
+        ]
+      },
+      "carbon-tint": {
+        "role": "neutral",
+        "displayName": "Durchschlag",
+        "tonalRamp": [
+          "oklch(15% 0.002 150)",
+          "oklch(25% 0.002 150)",
+          "oklch(35% 0.004 150)",
+          "oklch(45% 0.004 150)",
+          "oklch(55% 0.004 150)",
+          "oklch(70% 0.004 150)",
+          "oklch(85% 0.004 150)",
+          "oklch(95% 0.002 150)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Haarlinie",
+        "tonalRamp": [
+          "oklch(15% 0.002 180)",
+          "oklch(25% 0.002 180)",
+          "oklch(35% 0.004 180)",
+          "oklch(45% 0.004 180)",
+          "oklch(55% 0.004 180)",
+          "oklch(70% 0.004 180)",
+          "oklch(85% 0.004 180)",
+          "oklch(95% 0.002 180)"
+        ]
+      },
+      "steel-border": {
+        "role": "neutral",
+        "displayName": "Stahlrand",
+        "tonalRamp": [
+          "oklch(15% 0.004 215)",
+          "oklch(25% 0.004 215)",
+          "oklch(35% 0.010 215)",
+          "oklch(45% 0.010 215)",
+          "oklch(55% 0.010 215)",
+          "oklch(70% 0.010 215)",
+          "oklch(85% 0.010 215)",
+          "oklch(95% 0.004 215)"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphit-Tinte",
+        "tonalRamp": [
+          "oklch(15% 0.004 215)",
+          "oklch(25% 0.004 215)",
+          "oklch(35% 0.010 215)",
+          "oklch(45% 0.010 215)",
+          "oklch(55% 0.010 215)",
+          "oklch(70% 0.010 215)",
+          "oklch(85% 0.010 215)",
+          "oklch(95% 0.004 215)"
+        ]
+      },
+      "faded-ink": {
+        "role": "neutral",
+        "displayName": "Verblasste Tinte",
+        "tonalRamp": [
+          "oklch(15% 0.006 215)",
+          "oklch(25% 0.006 215)",
+          "oklch(35% 0.015 215)",
+          "oklch(45% 0.015 215)",
+          "oklch(55% 0.015 215)",
+          "oklch(70% 0.015 215)",
+          "oklch(85% 0.015 215)",
+          "oklch(95% 0.006 215)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Nur der App-Name im Kopf."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "Überschrift des Urteils im Ergebniskasten, lautestes Textelement."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Kartenüberschriften."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Fließtext, Kommentare, Eingaben."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Feldbeschriftungen, Legenden, Buttons, Segmente."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Feldfehler und Hinweise."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Fußzeile mit Version und Spruch."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "column-max",
+        "value": "40rem"
+      }
+    ],
+    "focus": {
+      "value": "outline: 3px solid var(--focus); outline-offset: 2px",
+      "purpose": "Gemeinsamer Fokusring aller bedienbaren Elemente."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Hauptaktion und aktive Ansicht.",
+      "html": "<button class=\"ds-btn-primary\">Rechner</button>",
+      "css": ".ds-btn-primary{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--accent,#f26b1d);background:var(--accent,#f26b1d);color:var(--accent-text,#1f2527);cursor:pointer}.ds-btn-primary:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Inaktive Ansicht, Nebenaktion.",
+      "html": "<button class=\"ds-btn-secondary\">Einstellungen</button>",
+      "css": ".ds-btn-secondary{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--accent-strong,#a3440b);background:transparent;color:var(--accent-strong,#a3440b);cursor:pointer}.ds-btn-secondary:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Nur „Alle gespeicherten Daten löschen“.",
+      "html": "<button class=\"ds-btn-danger\">Alle gespeicherten Daten löschen</button>",
+      "css": ".ds-btn-danger{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--danger,#b42318);background:transparent;color:var(--danger,#b42318);cursor:pointer}.ds-btn-danger:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+    },
+    {
+      "name": "Betragsfeld",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Textfeld mit Einheit rechts im Feld.",
+      "html": "<label class=\"ds-label\" for=\"ds-amount\">Betrag in Euro</label><div class=\"ds-affix\"><input id=\"ds-amount\" class=\"ds-input\" type=\"text\" placeholder=\"z. B. 1599 für ein neues Handy\"><span aria-hidden=\"true\">€</span></div>",
+      "css": ".ds-label{display:block;font-weight:600;margin-bottom:.25rem}.ds-affix{position:relative}.ds-affix span{position:absolute;top:50%;right:.8rem;transform:translateY(-50%);color:var(--muted,#596265);pointer-events:none}.ds-input{width:100%;box-sizing:border-box;padding:.6rem 2.2rem .6rem .7rem;font:inherit;color:var(--text,#1f2527);background:var(--bg,#f4f4f2);border:1px solid var(--border,#7f878a);border-radius:.5rem}.ds-input:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}.ds-input[aria-invalid=true]{border-color:var(--error,#b42318)}"
+    },
+    {
+      "name": "Segment-Umschalter",
+      "kind": "nav",
+      "refersTo": "segmented-option",
+      "description": "Radio-Gruppe als Block, gewählt in Anthrazit.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Darstellung\"><label><input type=\"radio\" name=\"ds-t\" checked><span>System</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Hell</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Dunkel</span></label></div>",
+      "css": ".ds-seg{display:inline-flex}.ds-seg label{position:relative;flex:1}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-seg span{display:block;padding:.4rem .9rem;text-align:center;font-weight:600;border:1px solid var(--border,#7f878a);margin-left:-1px;color:var(--text,#1f2527)}.ds-seg label:first-child span{border-radius:.5rem 0 0 .5rem;margin-left:0}.ds-seg label:last-child span{border-radius:0 .5rem .5rem 0}.ds-seg input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-seg input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+    },
+    {
+      "name": "Wochentag-Chip",
+      "kind": "chip",
+      "refersTo": "day-chip",
+      "description": "Checkbox als Kästchen, gewählt in Anthrazit.",
+      "html": "<div class=\"ds-days\"><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Mo</span></label><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Di</span></label><label class=\"ds-day\"><input type=\"checkbox\"><span>Sa</span></label></div>",
+      "css": ".ds-days{display:flex;flex-wrap:wrap;gap:.4rem}.ds-day{position:relative}.ds-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-day span{display:block;min-width:2.6rem;padding:.4rem .5rem;text-align:center;border:1px solid var(--border,#7f878a);border-radius:.5rem;font-weight:600;color:var(--text,#1f2527)}.ds-day input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-day input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+    },
+    {
+      "name": "Karte",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Container für jeden Bereich.",
+      "html": "<section class=\"ds-card\"><h2>Datenschutz</h2><p>Deine Eingaben verlassen nie deinen Browser.</p></section>",
+      "css": ".ds-card{background:var(--surface,#fff);color:var(--text,#1f2527);border:1px solid var(--line,#d3d6d5);border-radius:.75rem;padding:1rem}.ds-card h2{margin:0 0 .5rem;font-size:1.2rem;line-height:1.2}.ds-card p{margin:0}"
+    },
+    {
+      "name": "Verdict-Kasten",
+      "kind": "custom",
+      "refersTo": "verdict-box",
+      "description": "Ergebnis mit eskalierender Kante (hier Stufe 3).",
+      "html": "<div class=\"ds-verdict ds-l3\"><p class=\"ds-v-head\">3 Tage und 5 Stunden Schufterei.</p><p>Schlaf lieber noch eine Nacht drüber.</p><p class=\"ds-v-grey\">1.599,00 € · ≈ 29 Stunden und 42 Minuten</p></div>",
+      "css": ".ds-verdict{padding:.75rem;border-radius:.5rem;background:var(--surface-alt,#e6e7e5);border:1px solid var(--line,#d3d6d5);color:var(--text,#1f2527)}.ds-verdict p{margin:0 0 .5rem}.ds-verdict p:last-child{margin:0}.ds-v-head{font-size:1.25rem;font-weight:700}.ds-v-grey{color:var(--muted,#596265)}.ds-l1{border-left:6px solid var(--border,#7f878a)}.ds-l2{border-left:6px solid var(--warn,#c99700)}.ds-l3{border-left:6px solid var(--accent,#f26b1d)}.ds-l4{border-left:6px solid var(--danger,#b42318)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Der Kassenzettel",
+    "overview": "„Lohnt es?“ sieht aus wie ein Beleg: graues Papier, Graphit-Tinte, sauber gesetzte Zeilen, nichts Überflüssiges. Die Oberfläche ist absichtlich nüchtern, damit genau eine Stelle laut werden darf: das Urteil. Der Kassenzettel rechnet ehrlich und unaufgeregt, der Kommentar darunter stichelt. Diese Spannung zwischen trockener Zahl und frechem Satz ist der Charakter der App.\n\nDie Dichte ist die einer schmalen Spalte (höchstens 40rem), die am Handy wie am Desktop gleich gelesen wird: von oben nach unten, eine Karte nach der anderen. Es gibt keine Bilder, keine Illustrationen, keine Schatten und keine Webfonts; Tiefe entsteht nur durch Tonstufen und feine Linien. Farbe ist Signal, nicht Dekoration.\n\nDie Palette ist ein Ausgangspunkt (abgeleitet aus einem persönlichen Brand-System: Graphit, Orange für die Hauptaktion, Anthrazit für Auswahl) und darf für „Lohnt es?“ weiterentwickelt werden. Der Kassenzettel-Gedanke ist die Konstante, nicht die einzelnen Hex-Werte.",
+    "keyCharacteristics": [
+      "Graphit auf hellem Papiergrau, im Dunkelmodus helle Tinte auf fast schwarzem Grund",
+      "Orange ist das einzige warme Signal; Anthrazit markiert Auswahl",
+      "Systemschrift, kräftige Labels (600), kein Webfont",
+      "Flach: Linien und Tonstufen statt Schatten",
+      "Ein einziger lauter Moment: das Verdict mit seiner farbigen Kante"
+    ],
+    "rules": [
+      {
+        "name": "Die Ein-Signal-Regel",
+        "section": "colors",
+        "body": "Gefülltes Orange steht pro Ansicht nur auf der Hauptaktion bzw. der aktiven Ansicht. Alles andere Orange ist Linie oder Schrift in gebranntem Orange."
+      },
+      {
+        "name": "Die Doppelbuchführungs-Regel",
+        "section": "colors",
+        "body": "Jede Farbe existiert als Paar für Hell und Dunkel. Die Werte stehen dreifach in `src/styles.css` (Hell, System-Dunkel, manuell Dunkel) und müssen zusammen geändert werden; Akzent und Hintergrund zusätzlich in `scripts/brand.ts` und `index.html`, geprüft von `scripts/brand.test.ts`."
+      },
+      {
+        "name": "Die Eskalations-Regel",
+        "section": "colors",
+        "body": "Die vier Stufen des Verdicts werden nur über die Kantenfarbe gezeigt (Stahl → Ocker → Orange → Rot). Die Textfarbe bleibt immer Graphit; Farbe ist hier Zusatz, die Aussage steht im Text."
+      },
+      {
+        "name": "Die Kassendrucker-Regel",
+        "section": "typography",
+        "body": "Kein Webfont, kein Schriftmix. Hierarchie entsteht nur über Größe und Gewicht innerhalb der Systemschrift."
+      },
+      {
+        "name": "Die Thermopapier-Regel",
+        "section": "elevation",
+        "body": "Keine Schatten, keine Verläufe, keine Unschärfe. Was hervorgehoben werden soll, bekommt eine andere Tonstufe oder eine Linie."
+      }
+    ],
+    "dos": [
+      "**Do** jede neue Farbe als Paar für Hell und Dunkel anlegen und in allen drei Blöcken von `src/styles.css` pflegen.",
+      "**Do** Orange als Text oder Linie immer in gebranntem Orange (`burnt-orange`) setzen; gefülltes Signalorange trägt Graphit-Schrift.",
+      "**Do** Auswahlzustände (Segmente, Chips) in Anthrazit zeigen, nicht in Orange.",
+      "**Do** neue Bereiche als Karte mit 1rem Innenabstand, 0.75rem Radius und Haarlinie bauen.",
+      "**Do** den gemeinsamen Fokusring (3px gebranntes Orange, 2px Abstand) auf jedem bedienbaren Element sicherstellen.",
+      "**Do** Kontrast nach WCAG 2.2 AA in beiden Themes prüfen."
+    ],
+    "donts": [
+      "**Don't** Schatten, Verläufe oder Unschärfe einführen; Tiefe kommt aus Tonstufen.",
+      "**Don't** einen Webfont oder eine zweite Schriftfamilie laden.",
+      "**Don't** Orange flächig für etwas anderes als die Hauptaktion bzw. die aktive Ansicht verwenden.",
+      "**Don't** die Eskalation des Verdicts über Textfarbe zeigen; die Textfarbe bleibt Graphit, nur die Kante wechselt.",
+      "**Don't** Ocker für Text verwenden.",
+      "**Don't** die Spalte über 40rem verbreitern oder ein mehrspaltiges Layout einführen, ohne dass es eine neue Entscheidung dazu gibt."
+    ]
+  }
+}
