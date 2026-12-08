@@ -205,7 +205,7 @@ Kühles Graphit und Papiergrau tragen alles, ein Signalorange und eine vierstufi
 **Character:** Die Schrift des Geräts, ohne Ladezeit und ohne Eigenwillen, wie der Drucker an der Kasse. Ausdruck kommt aus Gewicht (600/700), nicht aus der Schriftart.
 
 ### Hierarchy
-- **Verdict** (700, 1.375–2.125rem je Stufe, 1.15, leicht negative Laufweite, `text-wrap: balance`): die Überschrift des Urteils, das lauteste Textelement der App, schon ab Stufe 1 größer als alles andere.
+- **Verdict** (700, 1.375–2.125rem je Stufe, 1.15, leicht negative Laufweite, `text-wrap: balance`): die Überschrift des Urteils, das lauteste Textelement der App, schon ab Stufe 1 größer als alles andere. Zahl und Einheit sind durch ein geschütztes Leerzeichen verbunden („4 Stunden“ bricht nie um). Fließtext (`p`) setzt `text-wrap: pretty`, damit kein Wort allein in der letzten Zeile steht.
 - **Headline** (700, 1.25rem, 1.2): nur der App-Name „Lohnt es?“ im Kopf, daneben bzw. darunter der Untertitel in Small.
 - **Title** (700, 1.2rem, 1.2): Kartenüberschriften („Rechner“, „Gehaltsdaten“, „Datenschutz“). Eine dritte Stufe (h3, 1rem) gibt es für Unterabschnitte.
 - **Body** (400, 1rem, 1.5): Fließtext, Kommentare, Eingaben.
