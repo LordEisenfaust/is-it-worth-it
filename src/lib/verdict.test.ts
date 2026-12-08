@@ -4,8 +4,8 @@ import { defaultDraft, evaluateSettings, type SettingsOutcome } from "./settings
 import { evaluateAmount, spokenResult } from "./verdict";
 
 /**
- * Gehaltsdaten with 10 € per hour and 8 h per working day, so an amount is hours × 10.
- * Only hourlyWage, hoursPerDay and workdaysPerWeek matter for the result; the other fields are placeholders.
+ * Gehaltsdaten with 10 € per hour, 8 h per working day and 200 Arbeitstage pro Jahr, so an amount is hours × 10 and a
+ * working year 16.000 €. Only hourlyWage, hoursPerDay, workdaysPerWeek and workingDaysPerYear matter for the result.
  */
 function usable(workdaysPerWeek = 5): SettingsOutcome {
   return {
@@ -13,7 +13,7 @@ function usable(workdaysPerWeek = 5): SettingsOutcome {
     info: {
       year: 2026,
       annualNet: 0,
-      workingDaysPerYear: 0,
+      workingDaysPerYear: 200,
       hoursPerDay: 8,
       workdaysPerWeek,
       hourlyWage: 10,
@@ -38,10 +38,26 @@ describe("evaluateAmount – leerer Kasten und Hinweise", () => {
 
   it("verlangt zuerst nutzbare Gehaltsdaten, auch wenn schon ein Betrag dasteht", () => {
     const unusable: SettingsOutcome = { ok: false, errors: { net: { text: "fehlt", sources: ["net"] } } };
-    const settingsHint = { kind: "hint", text: t.calculator.settingsMissing, cause: "settings" };
+    const settingsHint = { kind: "hint", text: "In den Gehaltsdaten hakt's noch: Netto.", cause: "settings", field: "net" };
     expect(evaluateAmount("", unusable)).toEqual(settingsHint);
     expect(evaluateAmount("600", unusable)).toEqual(settingsHint);
     expect(evaluateAmount("abc", unusable)).toEqual(settingsHint);
+  });
+
+  it("nennt im Hinweis das erste Feld in der Reihenfolge des Formulars", () => {
+    const unusable: SettingsOutcome = {
+      ok: false,
+      errors: {
+        vacationDays: { text: "zu viele", sources: ["vacationDays"] },
+        weeklyHours: { text: "fehlt", sources: ["weeklyHours"] },
+      },
+    };
+    expect(evaluateAmount("600", unusable)).toEqual({
+      kind: "hint",
+      text: "In den Gehaltsdaten hakt's noch: Wochenstunden.",
+      cause: "settings",
+      field: "weeklyHours",
+    });
   });
 
   it("meldet einen ungültigen Betrag am Betrag", () => {
@@ -122,24 +138,28 @@ describe("evaluateAmount – Verdict", () => {
     expect(verdict("80").headline).toBe("1\u00a0Arbeitstag Schufterei.");
   });
 
-  it("Stufe 4: ab einer Arbeitswoche mit Wochen und Tagen", () => {
+  it("Stufe 4: ab einer Arbeitswoche mit dem Anteil am Arbeitsjahr", () => {
     expect(verdict("992")).toEqual({
       kind: "verdict",
       level: 4,
       headline: "12\u00a0Arbeitstage und 3\u00a0Stunden. Ernsthaft?",
-      comment: "2\u00a0Arbeitswochen und 2\u00a0Arbeitstage deines Lebens. Das muss es dir wert sein.",
-      greyLine: "992,00 € · ≈\u00a099\u00a0Stunden und 12\u00a0Minuten",
+      // 99,2 h von 1.600 h im Jahr = 6,2 %.
+      comment: "6\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.",
+      greyLine: "992,00\u00a0€ · ≈\u00a099\u00a0Stunden und 12\u00a0Minuten",
     });
-    expect(verdict("400").comment).toBe("1\u00a0Arbeitswoche deines Lebens. Das muss es dir wert sein.");
+    expect(verdict("6.000").comment).toBe("38\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.");
   });
 
-  it("Stufe 4: Wochenzeile widerspricht der Überschrift nicht", () => {
-    // 84,9 h = 10 Arbeitstage und 5 Stunden; früher stand darunter "2\u00a0Arbeitswochen und 1\u00a0Arbeitstag" (aufgerundet).
-    expect(verdict("849").headline).toBe("10\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?");
-    expect(verdict("849").comment).toBe("2\u00a0Arbeitswochen deines Lebens. Das muss es dir wert sein.");
-    // Bei einer 4-Tage-Woche zählen 9 ganze Tage als 2 Arbeitswochen und 1 Arbeitstag (die 0,6 Arbeitstage werden nicht mitgerundet).
-    expect(verdict("768", 4).headline).toBe("9\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?");
-    expect(verdict("768", 4).comment).toBe("2\u00a0Arbeitswochen und 1\u00a0Arbeitstag deines Lebens. Das muss es dir wert sein.");
+  it("Stufe 4: der Anteil sagt nie 0 % oder 100 %, ab einem Jahr kommt ein eigener Satz", () => {
+    // 1 Arbeitswoche (400 €) bei 2.000 Arbeitstagen im Jahr wären 0,25 %.
+    const longYear = usable();
+    if (longYear.ok) longYear.info.workingDaysPerYear = 2000;
+    expect(evaluateAmount("400", longYear)).toMatchObject({
+      comment: "1\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.",
+    });
+    expect(verdict("15.990").comment).toBe("99\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.");
+    expect(verdict("16.000").comment).toBe(t.verdict.level4CommentYear);
+    expect(verdict("50.000").comment).toBe(t.verdict.level4CommentYear);
   });
 
   it("richtet die Wochengrenze nach den gewählten Arbeitstagen", () => {
@@ -167,12 +187,12 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
     });
   });
 
-  it("ein Monatsnetto ist mehrere Arbeitswochen", () => {
-    // 2.500 € = 148,67 h = 18 Arbeitstage und 4,67 h ≈ 5 Stunden; 18 Arbeitstage = 3 Arbeitswochen und 3 Arbeitstage.
+  it("ein Monatsnetto ist ein Zwölftel des Arbeitsjahres", () => {
+    // 2.500 € = 148,67 h = 18 Arbeitstage und 4,67 h ≈ 5 Stunden; 2.500 € von 30.000 € = 8,3 %.
     expect(evaluateAmount("2.500", nrw)).toMatchObject({
       level: 4,
       headline: "18\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?",
-      comment: t.verdict.level4Comment("3\u00a0Arbeitswochen und 3\u00a0Arbeitstage"),
+      comment: t.verdict.level4Comment("8\u00a0%"),
     });
   });
 });

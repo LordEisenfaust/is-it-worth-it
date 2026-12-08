@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { formatEuro } from "../lib/format";
 import { pickFrom } from "../lib/random";
-import type { SettingsOutcome } from "../lib/settings";
+import type { SettingsField, SettingsOutcome } from "../lib/settings";
 import { evaluateAmount, spokenResult } from "../lib/verdict";
 
 /** Pause after the last keystroke before the result is announced, so "6", "60", "600" are not read out one by one. */
@@ -13,8 +13,8 @@ interface Props {
   focusRequest: number;
   /** The evaluated Gehaltsdaten; only the hourly wage is shown here, the details are in the settings. */
   outcome: SettingsOutcome;
-  /** Opens the settings, from the line below the result. */
-  onShowSettings: () => void;
+  /** Opens the settings, from the line below the result; at the field that needs attention, if there is one. */
+  onShowSettings: (field?: SettingsField) => void;
 }
 
 export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
@@ -100,7 +100,11 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
         {/* Not announced: it changes only with the settings, not with the Betrag. */}
         <p className="muted basis">
           {outcome.ok && <>{t.calculator.basis(formatEuro(outcome.info.hourlyWage))} </>}
-          <button type="button" className="text-link" onClick={onShowSettings}>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => onShowSettings(result.kind === "hint" && result.cause === "settings" ? result.field : undefined)}
+          >
             {outcome.ok ? t.calculator.basisLink : t.calculator.settingsLink}
           </button>
         </p>

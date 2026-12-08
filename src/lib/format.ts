@@ -41,7 +41,7 @@ function pair(big: number, bigWords: [string, string], small: number, smallWords
   return small === 0 ? head : `${head} ${t.units.and} ${count(small, ...smallWords)}`;
 }
 
-const { minute: MINUTE, hour: HOUR, day: DAY, week: WEEK } = t.units;
+const { minute: MINUTE, hour: HOUR, day: DAY } = t.units;
 
 export interface WorkTimeParts {
   unit: TimeUnit;
@@ -84,13 +84,9 @@ export function formatHoursMinutes(hours: number): string {
   return h === 0 ? count(totalMinutes, ...MINUTE) : pair(h, HOUR, totalMinutes - h * 60, MINUTE);
 }
 
-/** "2 Arbeitswochen und 2 Arbeitstage" for working days, with a week of `workdaysPerWeek` days. */
-export function formatWeeksDays(days: number, workdaysPerWeek: number): string {
-  let weeks = Math.floor(days / workdaysPerWeek);
-  let restDays = Math.round(days - weeks * workdaysPerWeek);
-  if (restDays >= workdaysPerWeek) {
-    weeks += 1;
-    restDays = 0;
-  }
-  return pair(weeks, WEEK, restDays, DAY);
+const percent = new Intl.NumberFormat(t.locale, { style: "percent", maximumFractionDigits: 0 });
+
+/** A share below one as whole percent, "19 %"; never "0 %" or "100 %", which would say none or all of it. */
+export function formatShare(share: number): string {
+  return percent.format(Math.min(0.99, Math.max(0.01, share)));
 }

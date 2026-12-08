@@ -42,14 +42,15 @@ je Stufe einen farbigen Rand (neutral, gelb, orange, rot). Darunter steht klein 
 | 1 | unter 1 Stunde | 15 € | 45 Minuten. Gönn dir. | So schnell verdient, so schnell ausgegeben. |
 | 2 | unter 1 Arbeitstag | 120 € | 5 Stunden und 54 Minuten Arbeit. | Ein Großteil deines Arbeitstags. Brauchst du das wirklich? (unter einem halben Tag: „Ein ordentliches Stück deines Arbeitstags.“) |
 | 3 | unter 1 Arbeitswoche | 600 € | 3 Arbeitstage und 6 Stunden Schufterei. | Schlaf lieber noch eine Nacht drüber. |
-| 4 | ab 1 Arbeitswoche | 2000 € | 12 Arbeitstage und 3 Stunden. Ernsthaft? | 2 Arbeitswochen und 2 Arbeitstage deines Lebens. Das muss es dir wert sein. |
+| 4 | ab 1 Arbeitswoche | 2000 € | 12 Arbeitstage und 3 Stunden. Ernsthaft? | 6 % deines Arbeitsjahres. Das muss es dir wert sein. (ab einem ganzen Arbeitsjahr: „Mindestens ein ganzes Arbeitsjahr. Das ist kein Einkauf mehr, das ist ein Lebensabschnitt.“) |
 
-Eine Arbeitswoche entspricht der Anzahl der gewählten Arbeitstage, ein Arbeitstag den Stunden pro Arbeitstag. Die Einheiten heißen deshalb ausdrücklich „Arbeitstage“ und „Arbeitswochen“, damit niemand Kalendertage liest (Stufe 4 sagt deshalb nicht mehr „… Arbeit.“).
+Eine Arbeitswoche entspricht der Anzahl der gewählten Arbeitstage, ein Arbeitstag den Stunden pro Arbeitstag. Die Einheit heißt deshalb ausdrücklich „Arbeitstage“, damit niemand Kalendertage liest (Stufe 4 sagt deshalb nicht mehr „… Arbeit.“).
 
 Zeitangaben werden immer in höchstens zwei ganze Einheiten zerlegt: Minuten; Stunden und Minuten;
-Arbeitstage und Stunden; Arbeitswochen und Arbeitstage (z. B. 6,1 Arbeitstage → „6 Arbeitstage und 1 Stunde“, 3,8 Stunden →
+Arbeitstage und Stunden (z. B. 6,1 Arbeitstage → „6 Arbeitstage und 1 Stunde“, 3,8 Stunden →
 „3 Stunden und 48 Minuten“). Ab Stufe 3 steht klein darunter die genaue Arbeitszeit
-(„≈ 29 Stunden und 42 Minuten“).
+(„≈ 29 Stunden und 42 Minuten“). Stufe 4 nennt im Kommentar keine Zeit mehr, sondern den Anteil an den
+Arbeitstagen pro Jahr (ganze Prozent, nie 0 % oder 100 %), damit das Urteil auch bei sehr teuren Käufen weiter wächst.
 
 Mögliche Erweiterungen: zufällig wechselnde Textvarianten je Stufe; die „Lebenszeit“-Zeile aus A
 oder die Wochentags-Abbildung aus B übernehmen.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHolidayDate, formatHoursMinutes, formatHoursPerDay, formatWeeksDays, splitWorkTime } from "./format";
+import { formatHolidayDate, formatHoursMinutes, formatHoursPerDay, formatShare, splitWorkTime } from "./format";
 
 describe("splitWorkTime (8 h pro Tag)", () => {
   const text = (hours: number) => splitWorkTime(hours, 8)?.text;
@@ -50,13 +50,12 @@ describe("formatHoursMinutes", () => {
   });
 });
 
-describe("formatWeeksDays", () => {
-  it("zeigt Wochen und Tage", () => {
-    expect(formatWeeksDays(12.4, 5)).toBe("2\u00a0Arbeitswochen und 2\u00a0Arbeitstage");
-    expect(formatWeeksDays(5, 5)).toBe("1\u00a0Arbeitswoche");
-    expect(formatWeeksDays(6, 5)).toBe("1\u00a0Arbeitswoche und 1\u00a0Arbeitstag");
-    expect(formatWeeksDays(9.6, 5)).toBe("2\u00a0Arbeitswochen");
-    expect(formatWeeksDays(8, 4)).toBe("2\u00a0Arbeitswochen");
+describe("formatShare", () => {
+  it("zeigt ganze Prozent, nie 0 % oder 100 %", () => {
+    expect(formatShare(0.19)).toBe("19\u00a0%");
+    expect(formatShare(0.062)).toBe("6\u00a0%");
+    expect(formatShare(0.002)).toBe("1\u00a0%");
+    expect(formatShare(0.998)).toBe("99\u00a0%");
   });
 });
 

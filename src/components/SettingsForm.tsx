@@ -2,14 +2,25 @@ import { t } from "../i18n";
 import { formatEuro, formatHolidayDate, formatHoursPerDay } from "../lib/format";
 import { STATE_CODES, STATE_NAMES, type StateCode } from "../lib/holidays";
 import {
+  firstInvalidField,
   MAX_MONTHS,
   MIN_MONTHS,
   type IncomeMode,
+  type SettingsField,
   type SettingsDraft,
   type SettingsInput,
   type SettingsOutcome,
   type VisibleErrors,
 } from "../lib/settings";
+
+/** The element to focus for each field, e.g. from the hint in the calculator; the workdays start at Monday. */
+export const FIELD_INPUT_IDS: Record<SettingsField, string> = {
+  net: "net",
+  monthsPerYear: "months",
+  weeklyHours: "weekly-hours",
+  workdays: "workday-1",
+  vacationDays: "vacation",
+};
 
 interface Props {
   draft: SettingsDraft;
@@ -147,6 +158,7 @@ export function SettingsForm({
               <input
                 type="checkbox"
                 checked={draft.workdays.includes(day.value)}
+                id={`workday-${day.value}`}
                 onChange={() => toggleDay(day.value)}
                 aria-label={day.label}
               />
@@ -221,10 +233,16 @@ export function SettingsForm({
           </details>
         </div>
       )}
-      {info && (
+      {info ? (
         <button type="button" className="to-calculator" onClick={onShowCalculator}>
           {t.settings.toCalculator}
         </button>
+      ) : (
+        // Says why summary and button are missing. Not in the Erststart, which has its own line below the net salary.
+        !firstStart &&
+        !outcome.ok && (
+          <p className="pending">{t.settings.pending(t.settings.fieldNames[firstInvalidField(outcome.errors)])}</p>
+        )
       )}
     </section>
   );

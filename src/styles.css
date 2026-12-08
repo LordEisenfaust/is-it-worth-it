@@ -432,6 +432,14 @@ button.danger {
   margin-top: 1rem;
 }
 
+/* In place of summary and button while the Gehaltsdaten are unusable: the same line above, the reason below. */
+.pending {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
 .summary {
   margin-top: 1rem;
   padding-top: 1rem;
