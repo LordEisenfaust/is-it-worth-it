@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHolidayDate, formatHoursMinutes, formatHoursPerDay, formatShare, splitWorkTime } from "./format";
+import { formatHolidayDate, formatHoursPerDay, formatShare, splitWorkTime } from "./format";
 
 describe("splitWorkTime (8 h pro Tag)", () => {
   const text = (hours: number) => splitWorkTime(hours, 8)?.text;
@@ -39,14 +39,6 @@ describe("splitWorkTime (8 h pro Tag)", () => {
     expect(splitWorkTime(NaN, 8)).toBeNull();
     expect(splitWorkTime(-1, 8)).toBeNull();
     expect(splitWorkTime(5, 0)).toBeNull();
-  });
-});
-
-describe("formatHoursMinutes", () => {
-  it("zeigt Stunden und Minuten", () => {
-    expect(formatHoursMinutes(29.7)).toBe("29\u00a0Stunden und 42\u00a0Minuten");
-    expect(formatHoursMinutes(40)).toBe("40\u00a0Stunden");
-    expect(formatHoursMinutes(0.5)).toBe("30\u00a0Minuten");
   });
 });
 

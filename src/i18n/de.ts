@@ -69,8 +69,6 @@ export const de = {
     level4Comment: (share: string) => `${share} deines Arbeitsjahres. Das muss es dir wert sein.`,
     /** Stufe 4 from a whole working year on. */
     level4CommentYear: "Mindestens ein ganzes Arbeitsjahr. Das ist kein Einkauf mehr, das ist ein Lebensabschnitt.",
-    /** Muted line from Stufe 3 on: the Betrag and the exact working time. */
-    greyLine: (amount: string, time: string) => `${amount} · ≈\u00a0${time}`,
   },
 
   /**
@@ -86,8 +84,7 @@ export const de = {
 
   settings: {
     title: "Gehaltsdaten",
-    intro:
-      "Damit wir Preise in Arbeitszeit umrechnen können, brauchen wir deinen Netto-Stundenlohn. Gemeint ist, was nach Steuern und Abgaben auf deinem Konto landet.",
+    intro: "Gemeint ist dein Netto: was nach Steuern und Abgaben auf dem Konto landet.",
     modeLegend: "Eingabeart",
     monthly: "Monatsnetto",
     yearly: "Jahresnetto",

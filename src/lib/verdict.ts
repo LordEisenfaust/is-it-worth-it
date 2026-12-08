@@ -1,5 +1,5 @@
 import { t } from "../i18n";
-import { formatEuro, formatHoursMinutes, formatShare, splitWorkTime, type WorkTimeParts } from "./format";
+import { formatEuro, formatShare, splitWorkTime, type WorkTimeParts } from "./format";
 import { parseAmount } from "./parse";
 import { firstInvalidField, type SettingsField, type SettingsOutcome, type WageInfo } from "./settings";
 
@@ -18,8 +18,8 @@ export type AmountResult =
   /** `cause` says where the problem lies: the Gehaltsdaten (at `field`) or the entered Betrag. */
   | { kind: "hint"; text: string; cause: "settings"; field: SettingsField }
   | { kind: "hint"; text: string; cause: "amount" }
-  /** `greyLine` holds the Betrag and the exact working time from Stufe 3 on; below that the headline says it all. */
-  | (Verdict & { kind: "verdict"; greyLine: string | null });
+  /** `greyLine` is the Betrag as understood, so a misread input ("1,599" → 1,60 €) shows on every Stufe. */
+  | (Verdict & { kind: "verdict"; greyLine: string });
 
 /**
  * Turns the entered Betrag into what the result box shows. The verdict's tone escalates with the amount
@@ -42,9 +42,7 @@ export function evaluateAmount(amountText: string, outcome: SettingsOutcome): Am
   if (!parts) return { kind: "empty" };
 
   const verdict = workTimeVerdict(parts, hours, info);
-  const greyLine =
-    verdict.level >= 3 ? t.verdict.greyLine(formatEuro(amount.amount), formatHoursMinutes(hours)) : null;
-  return { kind: "verdict", ...verdict, greyLine };
+  return { kind: "verdict", ...verdict, greyLine: formatEuro(amount.amount) };
 }
 
 function workTimeVerdict(parts: WorkTimeParts, hours: number, info: WageInfo): Verdict {
@@ -94,6 +92,6 @@ export function spokenResult(result: AmountResult): string {
     case "hint":
       return result.text;
     case "verdict":
-      return [result.headline, result.comment, result.greyLine].filter(Boolean).join(" ");
+      return [result.headline, result.comment, result.greyLine].join(" ");
   }
 }

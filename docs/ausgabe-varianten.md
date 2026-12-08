@@ -48,8 +48,8 @@ Eine Arbeitswoche entspricht der Anzahl der gewählten Arbeitstage, ein Arbeitst
 
 Zeitangaben werden immer in höchstens zwei ganze Einheiten zerlegt: Minuten; Stunden und Minuten;
 Arbeitstage und Stunden (z. B. 6,1 Arbeitstage → „6 Arbeitstage und 1 Stunde“, 3,8 Stunden →
-„3 Stunden und 48 Minuten“). Ab Stufe 3 steht klein darunter die genaue Arbeitszeit
-(„≈ 29 Stunden und 42 Minuten“). Stufe 4 nennt im Kommentar keine Zeit mehr, sondern den Anteil an den
+„3 Stunden und 48 Minuten“). Klein darunter steht in jeder Stufe der Betrag, wie die App ihn verstanden hat
+(„1.599,00 €“); die genaue Stundenzahl entfällt, damit die Zeit nur einmal dasteht. Stufe 4 nennt im Kommentar keine Zeit mehr, sondern den Anteil an den
 Arbeitstagen pro Jahr (ganze Prozent, nie 0 % oder 100 %), damit das Urteil auch bei sehr teuren Käufen weiter wächst.
 
 Mögliche Erweiterungen: zufällig wechselnde Textvarianten je Stufe; die „Lebenszeit“-Zeile aus A

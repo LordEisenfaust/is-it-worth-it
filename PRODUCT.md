@@ -29,7 +29,7 @@ Der freche Ton ist der Kern. Ein gewöhnlicher Stundenlohn-Rechner liefert eine 
 
 - Zwei Ansichten: **Rechner** und **Einstellungen** (Gehaltsdaten). Dazu Darstellung (System/Hell/Dunkel), Datenschutz-Hinweis mit „Alle gespeicherten Daten löschen“, Fußzeile mit Version, Commit-Hash, GitHub-Logo und zufälligem Spruch.
 - Gehaltsdaten: Jahres- oder Monatsnetto (12–16 Monatsgehälter), Wochenstunden, frei wählbare Arbeitstage Mo–So, Urlaubstage, Bundesland für Feiertage (alle 16, fest eingebaute Tabelle, Osterformel).
-- Ergebnis immer in höchstens zwei ganzen Einheiten (Minuten; Stunden und Minuten; Arbeitstage und Stunden). Ab Stufe 3 zusätzlich die graue Zeile mit Betrag und genauer Zeit. Unter dem Ergebnis steht immer der Netto-Stundenlohn, mit dem gerechnet wird, samt Link zu den Gehaltsdaten.
+- Ergebnis immer in höchstens zwei ganzen Einheiten (Minuten; Stunden und Minuten; Arbeitstage und Stunden). Darunter in jeder Stufe die graue Zeile mit dem erkannten Betrag. Unter dem Ergebnis steht immer der Netto-Stundenlohn, mit dem gerechnet wird, samt Link zu den Gehaltsdaten.
 - Kein Backend, kein Login, kein Tracking; Speicherung nur in localStorage (Präfix `iiwi:`).
 - React + Vite + TypeScript, statisches Build (`base: "./"`), live unter https://lohnt.es (GitHub Pages).
 - Oberfläche nur Deutsch; alle sichtbaren Texte ausschließlich im Textkatalog `src/i18n/de.ts`.

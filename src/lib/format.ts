@@ -77,13 +77,6 @@ export function splitWorkTime(hours: number, hoursPerDay: number): WorkTimeParts
   return { unit: "days", text: pair(days, DAY, restHours, HOUR), days };
 }
 
-/** "29 Stunden und 42 Minuten" (or just minutes below one hour). */
-export function formatHoursMinutes(hours: number): string {
-  const totalMinutes = Math.round(hours * 60);
-  const h = Math.floor(totalMinutes / 60);
-  return h === 0 ? count(totalMinutes, ...MINUTE) : pair(h, HOUR, totalMinutes - h * 60, MINUTE);
-}
-
 const percent = new Intl.NumberFormat(t.locale, { style: "percent", maximumFractionDigits: 0 });
 
 /** A share below one as whole percent, "19 %"; never "0 %" or "100 %", which would say none or all of it. */

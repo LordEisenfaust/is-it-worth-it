@@ -71,26 +71,28 @@ describe("evaluateAmount – leerer Kasten und Hinweise", () => {
 });
 
 describe("evaluateAmount – Verdict", () => {
-  it("Stufe 1: unter einer Stunde gelassen, ohne graue Zeile", () => {
+  it("Stufe 1: unter einer Stunde gelassen, mit dem erkannten Betrag", () => {
     expect(evaluateAmount("7,50", usable())).toEqual({
       kind: "verdict",
       level: 1,
       headline: "45\u00a0Minuten. Gönn dir.",
       comment: "So schnell verdient, so schnell ausgegeben.",
-      greyLine: null,
+      greyLine: "7,50\u00a0€",
     });
     // 0,17 € ≈ 1 Minute, 0,01 € ≈ 4 Sekunden.
     expect(verdict("0,17").headline).toBe("1\u00a0Minute. Gönn dir.");
     expect(verdict("0,01").headline).toBe("Nicht mal eine Minute. Gönn dir.");
+    // "1,599" ist für die App 1,60 €; die graue Zeile zeigt das, damit niemand ein falsches Urteil glaubt.
+    expect(verdict("1,599").greyLine).toBe("1,60\u00a0€");
   });
 
-  it("Stufe 2: unter einem Arbeitstag nachdenklich, in Stunden und Minuten, ohne graue Zeile", () => {
+  it("Stufe 2: unter einem Arbeitstag nachdenklich, in Stunden und Minuten", () => {
     expect(verdict("59")).toEqual({
       kind: "verdict",
       level: 2,
       headline: "5\u00a0Stunden und 54\u00a0Minuten Arbeit.",
       comment: "Ein Großteil deines Arbeitstags. Brauchst du das wirklich?",
-      greyLine: null,
+      greyLine: "59,00\u00a0€",
     });
     expect(verdict("20").comment).toBe("Ein ordentliches Stück deines Arbeitstags. Brauchst du das wirklich?");
     expect(verdict("10").headline).toBe("1\u00a0Stunde Arbeit.");
@@ -127,13 +129,13 @@ describe("evaluateAmount – Verdict", () => {
     }
   });
 
-  it("Stufe 3: ab einem Arbeitstag frech, mit grauer Zeile aus Betrag und genauer Arbeitszeit", () => {
+  it("Stufe 3: ab einem Arbeitstag frech", () => {
     expect(verdict("297")).toEqual({
       kind: "verdict",
       level: 3,
       headline: "3\u00a0Arbeitstage und 6\u00a0Stunden Schufterei.",
       comment: "Schlaf lieber noch eine Nacht drüber.",
-      greyLine: "297,00 € · ≈\u00a029\u00a0Stunden und 42\u00a0Minuten",
+      greyLine: "297,00\u00a0€",
     });
     expect(verdict("80").headline).toBe("1\u00a0Arbeitstag Schufterei.");
   });
@@ -145,7 +147,7 @@ describe("evaluateAmount – Verdict", () => {
       headline: "12\u00a0Arbeitstage und 3\u00a0Stunden. Ernsthaft?",
       // 99,2 h von 1.600 h im Jahr = 6,2 %.
       comment: "6\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.",
-      greyLine: "992,00\u00a0€ · ≈\u00a099\u00a0Stunden und 12\u00a0Minuten",
+      greyLine: "992,00\u00a0€",
     });
     expect(verdict("6.000").comment).toBe("38\u00a0% deines Arbeitsjahres. Das muss es dir wert sein.");
   });
@@ -183,7 +185,7 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
       level: 3,
       headline: "4\u00a0Arbeitstage und 4\u00a0Stunden Schufterei.",
       comment: t.verdict.level3Comment,
-      greyLine: "600,00 € · ≈\u00a035\u00a0Stunden und 41\u00a0Minuten",
+      greyLine: "600,00\u00a0€",
     });
   });
 
@@ -198,12 +200,9 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
 });
 
 describe("spokenResult", () => {
-  it("liest das Urteil mit allen Zeilen vor, den Hinweis allein und beim leeren Feld nichts", () => {
+  it("liest das Urteil mit allen Zeilen vor, auch den Betrag, den Hinweis allein und beim leeren Feld nichts", () => {
     const level4 = verdict("2000");
     expect(spokenResult(level4)).toBe(`${level4.headline} ${level4.comment} ${level4.greyLine}`);
-    const level1 = verdict("5");
-    expect(level1.greyLine).toBeNull();
-    expect(spokenResult(level1)).toBe(`${level1.headline} ${level1.comment}`);
     expect(spokenResult(evaluateAmount("abc", usable()))).toBe(t.validation.amountInvalid);
     expect(spokenResult(evaluateAmount("", usable()))).toBe("");
   });
