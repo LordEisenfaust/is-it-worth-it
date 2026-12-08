@@ -248,7 +248,8 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 - **Shape:** leicht gerundet (0.5rem), 1px Rahmen in derselben Farbe wie die Fläche bzw. Schrift.
 - **Primary:** Signalorange gefüllt, Graphit-Schrift in 600, Innenabstand 0.6rem × 1rem. Für echte Aktionen; derzeit nur „Passt. Zum Rechner“ am Ende der Gehaltsdaten, sobald sie gültig sind (volle Breite, 2.75rem hoch). Im Erststart steht er zusätzlich direkt unter dem Netto, zusammen mit dem Stundenlohn („Macht … netto pro Stunde.“ im Stil `label`, 1rem, 600) und dem Hinweis auf die vorausgefüllten Felder, oben und unten durch Haarlinien abgesetzt, ohne eigene Fläche. Danach hat das Betragsfeld den Fokus.
 - **Danger:** transparent, Schrift und Rahmen in Belegrot. Nur „Alle gespeicherten Daten löschen“, mit Bestätigungsdialog.
-- **Hover / Focus:** kein eigener Hover-Zustand; Fokus über den gemeinsamen 3px-Ring. Deaktiviert: 50 % Deckkraft.
+- **Text-Link** (`.text-link`): Buttons mitten im Text, die nur in eine andere Ansicht führen („Gehaltsdaten ändern“ unter dem Ergebnis, „Mehr zum Datenschutz“ in der Fußzeile). Ohne Fläche und Rahmen, in der Textfarbe der Umgebung, unterstrichen mit 2px Abstand, beim Überfahren in voller Textfarbe; die Zeile darum ist `small` (0.875rem). Kein Orange: es ist Navigation, keine Aktion.
+- **Hover / Focus:** kein eigener Hover-Zustand; Fokus über den gemeinsamen 3px-Ring. Deaktiviert: 50 % Deckkraft. Text-Links haben als einzige einen Hover (volle Textfarbe).
 
 ### Chips
 - **Style:** Wochentag-Chips (Mo–So) als versteckte Checkboxen mit sichtbarem Kästchen, mindestens 2.6rem breit, 1px Stahlrand, Abstand 0.4rem, umbrechend.

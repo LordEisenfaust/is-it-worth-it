@@ -15,7 +15,10 @@ export function PrivacyPanel({ onDeleteAll, canDelete }: Props) {
 
   return (
     <section aria-labelledby="privacy-title" className="card">
-      <h2 id="privacy-title">{t.privacy.title}</h2>
+      {/* Focusable for the link in the footer, which opens the settings right here. */}
+      <h2 id="privacy-title" tabIndex={-1}>
+        {t.privacy.title}
+      </h2>
       <p>{t.privacy.text}</p>
       {canDelete && (
         <button type="button" className="danger" onClick={confirmAndDelete}>

@@ -30,12 +30,23 @@ export function App() {
     setCalculatorFocus((n) => n + 1);
   };
 
+  // A heading in the settings to focus once it is rendered (it may only appear with the switch of the view).
+  const [focusTarget, setFocusTarget] = useState<string | null>(null);
+  useEffect(() => {
+    if (focusTarget === null) return;
+    document.getElementById(focusTarget)?.focus();
+    setFocusTarget(null);
+  }, [focusTarget]);
+  const showSettings = (heading: "settings-title" | "privacy-title") => {
+    dispatch({ type: "showView", view: "settings" });
+    setFocusTarget(heading);
+  };
+
   // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand. The delete button
   // disappears with the data (Erststart again), so the focus moves to the top of the now empty form.
-  const [settingsFocus, setSettingsFocus] = useState(0);
   const deleteEverything = () => {
     dispatch({ type: "reset", preferences: resetPreferences() });
-    setSettingsFocus((n) => n + 1);
+    setFocusTarget("settings-title");
   };
 
   return (
@@ -67,7 +78,11 @@ export function App() {
       <main>
         {/* Kept mounted (just hidden) so the entered amount survives a visit to the settings. */}
         <div hidden={view !== "calculator"}>
-          <Calculator focusRequest={calculatorFocus} outcome={outcome} />
+          <Calculator
+            focusRequest={calculatorFocus}
+            outcome={outcome}
+            onShowSettings={() => showSettings("settings-title")}
+          />
         </div>
         {view === "settings" && (
           <div id="settings-panel">
@@ -79,7 +94,6 @@ export function App() {
               onTouch={(input) => dispatch({ type: "touch", input })}
               onShowCalculator={showCalculator}
               firstStart={firstStart}
-              focusRequest={settingsFocus}
             />
             {/* Erststart: only what leads to the first verdict, plus the promise that the salary stays here. */}
             {!firstStart && (
@@ -92,7 +106,7 @@ export function App() {
           </div>
         )}
       </main>
-      <AppFooter showPrivacyNote={view === "calculator"} />
+      <AppFooter showPrivacyNote={view === "calculator"} onShowPrivacy={() => showSettings("privacy-title")} />
     </>
   );
 }

@@ -18,21 +18,21 @@ describe("splitWorkTime (8 h pro Tag)", () => {
   });
 
   it("zerlegt Arbeitstage in Tage und Stunden", () => {
-    expect(splitWorkTime(6.1 * 8, 8)).toEqual({ unit: "days", text: "6 Tage und 1 Stunde", days: 6 });
-    expect(text(8)).toBe("1 Tag");
-    expect(text(29.7)).toBe("3 Tage und 6 Stunden");
-    expect(text(10)).toBe("1 Tag und 2 Stunden");
+    expect(splitWorkTime(6.1 * 8, 8)).toEqual({ unit: "days", text: "6 Arbeitstage und 1 Stunde", days: 6 });
+    expect(text(8)).toBe("1 Arbeitstag");
+    expect(text(29.7)).toBe("3 Arbeitstage und 6 Stunden");
+    expect(text(10)).toBe("1 Arbeitstag und 2 Stunden");
   });
 
   it("überträgt Rundungen in die nächstgrößere Einheit", () => {
     expect(text(59.6 / 60)).toBe("1 Stunde");
-    expect(text(31.9)).toBe("4 Tage");
+    expect(text(31.9)).toBe("4 Arbeitstage");
     expect(splitWorkTime(31.9, 8)?.days).toBe(4);
   });
 
   it("kommt mit krummen Stunden pro Tag zurecht (38,5 h an 5 Tagen)", () => {
     expect(splitWorkTime(7.6, 7.7)?.text).toBe("7 Stunden und 36 Minuten");
-    expect(splitWorkTime(7.7 * 3 + 2, 7.7)?.text).toBe("3 Tage und 2 Stunden");
+    expect(splitWorkTime(7.7 * 3 + 2, 7.7)?.text).toBe("3 Arbeitstage und 2 Stunden");
   });
 
   it("liefert null bei ungültigen Werten", () => {
@@ -52,11 +52,11 @@ describe("formatHoursMinutes", () => {
 
 describe("formatWeeksDays", () => {
   it("zeigt Wochen und Tage", () => {
-    expect(formatWeeksDays(12.4, 5)).toBe("2 Wochen und 2 Tage");
-    expect(formatWeeksDays(5, 5)).toBe("1 Woche");
-    expect(formatWeeksDays(6, 5)).toBe("1 Woche und 1 Tag");
-    expect(formatWeeksDays(9.6, 5)).toBe("2 Wochen");
-    expect(formatWeeksDays(8, 4)).toBe("2 Wochen");
+    expect(formatWeeksDays(12.4, 5)).toBe("2 Arbeitswochen und 2 Arbeitstage");
+    expect(formatWeeksDays(5, 5)).toBe("1 Arbeitswoche");
+    expect(formatWeeksDays(6, 5)).toBe("1 Arbeitswoche und 1 Arbeitstag");
+    expect(formatWeeksDays(9.6, 5)).toBe("2 Arbeitswochen");
+    expect(formatWeeksDays(8, 4)).toBe("2 Arbeitswochen");
   });
 });
 
@@ -81,12 +81,12 @@ describe("splitWorkTime – Regeln für alle Werte", () => {
     Minuten: () => 1 / 60,
     Stunde: () => 1,
     Stunden: () => 1,
-    Tag: (hpd) => hpd,
-    Tage: (hpd) => hpd,
+    Arbeitstag: (hpd) => hpd,
+    Arbeitstage: (hpd) => hpd,
   };
   const ORDER = { minutes: 0, hours: 1, days: 2 } as const;
 
-  /** Reads the hours back from a text such as "3 Tage und 6 Stunden". */
+  /** Reads the hours back from a text such as "3 Arbeitstage und 6 Stunden". */
   function hoursOf(text: string, hoursPerDay: number): number {
     const parts = [...text.matchAll(/(\d+) (\p{L}+)/gu)];
     expect(parts.length).toBeGreaterThanOrEqual(1);

@@ -41,13 +41,13 @@ je Stufe einen farbigen Rand (neutral, gelb, orange, rot). Darunter steht klein 
 |---|---|---|---|---|
 | 1 | unter 1 Stunde | 15 € | 45 Minuten. Gönn dir. | So schnell verdient, so schnell ausgegeben. |
 | 2 | unter 1 Arbeitstag | 120 € | 5 Stunden und 54 Minuten Arbeit. | Ein Großteil deines Arbeitstags. Brauchst du das wirklich? (unter einem halben Tag: „Ein ordentliches Stück deines Arbeitstags.“) |
-| 3 | unter 1 Arbeitswoche | 600 € | 3 Tage und 6 Stunden Schufterei. | Schlaf lieber noch eine Nacht drüber. |
-| 4 | ab 1 Arbeitswoche | 2000 € | 12 Tage und 3 Stunden Arbeit. Ernsthaft? | 2 Wochen und 2 Tage deines Lebens. Das muss es dir wert sein. |
+| 3 | unter 1 Arbeitswoche | 600 € | 3 Arbeitstage und 6 Stunden Schufterei. | Schlaf lieber noch eine Nacht drüber. |
+| 4 | ab 1 Arbeitswoche | 2000 € | 12 Arbeitstage und 3 Stunden. Ernsthaft? | 2 Arbeitswochen und 2 Arbeitstage deines Lebens. Das muss es dir wert sein. |
 
-Eine Arbeitswoche entspricht der Anzahl der gewählten Arbeitstage.
+Eine Arbeitswoche entspricht der Anzahl der gewählten Arbeitstage, ein Arbeitstag den Stunden pro Arbeitstag. Die Einheiten heißen deshalb ausdrücklich „Arbeitstage“ und „Arbeitswochen“, damit niemand Kalendertage liest (Stufe 4 sagt deshalb nicht mehr „… Arbeit.“).
 
 Zeitangaben werden immer in höchstens zwei ganze Einheiten zerlegt: Minuten; Stunden und Minuten;
-Tage und Stunden; Wochen und Tage (z. B. 6,1 Tage → „6 Tage und 1 Stunde“, 3,8 Stunden →
+Arbeitstage und Stunden; Arbeitswochen und Arbeitstage (z. B. 6,1 Arbeitstage → „6 Arbeitstage und 1 Stunde“, 3,8 Stunden →
 „3 Stunden und 48 Minuten“). Ab Stufe 3 steht klein darunter die genaue Arbeitszeit
 („≈ 29 Stunden und 42 Minuten“).
 

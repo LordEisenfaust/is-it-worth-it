@@ -90,13 +90,13 @@ describe("evaluateAmount – Verdict", () => {
 
   it("Grenze Stufe 2/3 liegt bei einem gerundeten Arbeitstag", () => {
     expect(verdict("79,90")).toMatchObject({ level: 2, headline: "7 Stunden und 59 Minuten Arbeit." });
-    expect(verdict("79,99")).toMatchObject({ level: 3, headline: "1 Tag Schufterei." });
+    expect(verdict("79,99")).toMatchObject({ level: 3, headline: "1 Arbeitstag Schufterei." });
   });
 
   it("Grenze Stufe 3/4 liegt bei einer gerundeten Arbeitswoche", () => {
-    expect(verdict("391")).toMatchObject({ level: 3, headline: "4 Tage und 7 Stunden Schufterei." });
-    // 39,6 h = 4 Tage und 7,6 Stunden, gerundet 5 Tage – also schon eine Woche.
-    expect(verdict("396")).toMatchObject({ level: 4, headline: "5 Tage Arbeit. Ernsthaft?" });
+    expect(verdict("391")).toMatchObject({ level: 3, headline: "4 Arbeitstage und 7 Stunden Schufterei." });
+    // 39,6 h = 4 Arbeitstage und 7,6 Stunden, gerundet 5 Arbeitstage – also schon eine Woche.
+    expect(verdict("396")).toMatchObject({ level: 4, headline: "5 Arbeitstage. Ernsthaft?" });
   });
 
   it("die Stufe sinkt nie, wenn der Betrag steigt", () => {
@@ -115,31 +115,31 @@ describe("evaluateAmount – Verdict", () => {
     expect(verdict("297")).toEqual({
       kind: "verdict",
       level: 3,
-      headline: "3 Tage und 6 Stunden Schufterei.",
+      headline: "3 Arbeitstage und 6 Stunden Schufterei.",
       comment: "Schlaf lieber noch eine Nacht drüber.",
       greyLine: "297,00 € · ≈ 29 Stunden und 42 Minuten",
     });
-    expect(verdict("80").headline).toBe("1 Tag Schufterei.");
+    expect(verdict("80").headline).toBe("1 Arbeitstag Schufterei.");
   });
 
   it("Stufe 4: ab einer Arbeitswoche mit Wochen und Tagen", () => {
     expect(verdict("992")).toEqual({
       kind: "verdict",
       level: 4,
-      headline: "12 Tage und 3 Stunden Arbeit. Ernsthaft?",
-      comment: "2 Wochen und 2 Tage deines Lebens. Das muss es dir wert sein.",
+      headline: "12 Arbeitstage und 3 Stunden. Ernsthaft?",
+      comment: "2 Arbeitswochen und 2 Arbeitstage deines Lebens. Das muss es dir wert sein.",
       greyLine: "992,00 € · ≈ 99 Stunden und 12 Minuten",
     });
-    expect(verdict("400").comment).toBe("1 Woche deines Lebens. Das muss es dir wert sein.");
+    expect(verdict("400").comment).toBe("1 Arbeitswoche deines Lebens. Das muss es dir wert sein.");
   });
 
   it("Stufe 4: Wochenzeile widerspricht der Überschrift nicht", () => {
-    // 84,9 h = 10 Tage und 5 Stunden; früher stand darunter "2 Wochen und 1 Tag" (aufgerundet).
-    expect(verdict("849").headline).toBe("10 Tage und 5 Stunden Arbeit. Ernsthaft?");
-    expect(verdict("849").comment).toBe("2 Wochen deines Lebens. Das muss es dir wert sein.");
-    // Bei einer 4-Tage-Woche zählen 9 ganze Tage als 2 Wochen und 1 Tag (die 0,6 Tage werden nicht mitgerundet).
-    expect(verdict("768", 4).headline).toBe("9 Tage und 5 Stunden Arbeit. Ernsthaft?");
-    expect(verdict("768", 4).comment).toBe("2 Wochen und 1 Tag deines Lebens. Das muss es dir wert sein.");
+    // 84,9 h = 10 Arbeitstage und 5 Stunden; früher stand darunter "2 Arbeitswochen und 1 Arbeitstag" (aufgerundet).
+    expect(verdict("849").headline).toBe("10 Arbeitstage und 5 Stunden. Ernsthaft?");
+    expect(verdict("849").comment).toBe("2 Arbeitswochen deines Lebens. Das muss es dir wert sein.");
+    // Bei einer 4-Tage-Woche zählen 9 ganze Tage als 2 Arbeitswochen und 1 Arbeitstag (die 0,6 Arbeitstage werden nicht mitgerundet).
+    expect(verdict("768", 4).headline).toBe("9 Arbeitstage und 5 Stunden. Ernsthaft?");
+    expect(verdict("768", 4).comment).toBe("2 Arbeitswochen und 1 Arbeitstag deines Lebens. Das muss es dir wert sein.");
   });
 
   it("richtet die Wochengrenze nach den gewählten Arbeitstagen", () => {
@@ -149,7 +149,7 @@ describe("evaluateAmount – Verdict", () => {
 });
 
 describe("evaluateAmount mit echten Gehaltsdaten", () => {
-  /** NRW 2026, Mo–Fr, 40 h, 30 Urlaubstage, 2.500 € Monatsnetto × 12: 30.000 € / (223 Tage × 8 h). */
+  /** NRW 2026, Mo–Fr, 40 h, 30 Urlaubstage, 2.500 € Monatsnetto × 12: 30.000 € / (223 Arbeitstage × 8 h). */
   const nrw = evaluateSettings({ ...defaultDraft, net: "2.500" }, 2026);
 
   it("rechnet den Stundenlohn aus den Gehaltsdaten", () => {
@@ -157,22 +157,22 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
   });
 
   it("600 € sind gut vier Arbeitstage", () => {
-    // 600 € / 16,816… €/h = 35,68 h = 2141 Minuten = 4 Tage (1920 Min.) und 221 Minuten ≈ 4 Stunden.
+    // 600 € / 16,816… €/h = 35,68 h = 2141 Minuten = 4 Arbeitstage (1920 Min.) und 221 Minuten ≈ 4 Stunden.
     expect(evaluateAmount("600", nrw)).toEqual({
       kind: "verdict",
       level: 3,
-      headline: "4 Tage und 4 Stunden Schufterei.",
+      headline: "4 Arbeitstage und 4 Stunden Schufterei.",
       comment: t.verdict.level3Comment,
       greyLine: "600,00 € · ≈ 35 Stunden und 41 Minuten",
     });
   });
 
   it("ein Monatsnetto ist mehrere Arbeitswochen", () => {
-    // 2.500 € = 148,67 h = 18 Tage und 4,67 h ≈ 5 Stunden; 18 Tage = 3 Wochen und 3 Tage.
+    // 2.500 € = 148,67 h = 18 Arbeitstage und 4,67 h ≈ 5 Stunden; 18 Arbeitstage = 3 Arbeitswochen und 3 Arbeitstage.
     expect(evaluateAmount("2.500", nrw)).toMatchObject({
       level: 4,
-      headline: "18 Tage und 5 Stunden Arbeit. Ernsthaft?",
-      comment: t.verdict.level4Comment("3 Wochen und 3 Tage"),
+      headline: "18 Arbeitstage und 5 Stunden. Ernsthaft?",
+      comment: t.verdict.level4Comment("3 Arbeitswochen und 3 Arbeitstage"),
     });
   });
 });

@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { t } from "../i18n";
 import { formatEuro, formatHolidayDate, formatHoursPerDay } from "../lib/format";
 import { STATE_CODES, STATE_NAMES, type StateCode } from "../lib/holidays";
@@ -25,8 +24,6 @@ interface Props {
   onShowCalculator: () => void;
   /** Erststart: the way on to the calculator also sits right below the net salary, the one field without a default. */
   firstStart: boolean;
-  /** Counts the requests to move the focus to the top of the form (after "Alle Daten löschen"); 0 = none. */
-  focusRequest: number;
 }
 
 export function SettingsForm({
@@ -37,13 +34,7 @@ export function SettingsForm({
   onTouch,
   onShowCalculator,
   firstStart,
-  focusRequest,
 }: Props) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusRequest > 0) titleRef.current?.focus();
-  }, [focusRequest]);
-
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
 
@@ -57,7 +48,8 @@ export function SettingsForm({
 
   return (
     <section aria-labelledby="settings-title" className="card">
-      <h2 id="settings-title" ref={titleRef} tabIndex={-1}>
+      {/* Focusable for the App: after "Alle Daten löschen" and for the links from the calculator. */}
+      <h2 id="settings-title" tabIndex={-1}>
         {t.settings.title}
       </h2>
       <p className="muted">{t.settings.intro}</p>

@@ -7,10 +7,12 @@ import { GitHubIcon } from "./GitHubIcon";
 interface Props {
   /** The short privacy note belongs to the calculator view only. */
   showPrivacyNote: boolean;
+  /** Opens the settings at the privacy card, from the link after the note. */
+  onShowPrivacy: () => void;
 }
 
 /** Everything below the main area: privacy note, version with commit link and GitHub logo, credit with a quip. */
-export function AppFooter({ showPrivacyNote }: Props) {
+export function AppFooter({ showPrivacyNote, onShowPrivacy }: Props) {
   // A new quip on every page load; stays the same while the page is open, nothing is stored.
   const [quip] = useState(() => pickFrom(t.footer.quips));
   const commitLink = commitUrl(__APP_COMMIT__);
@@ -18,7 +20,14 @@ export function AppFooter({ showPrivacyNote }: Props) {
 
   return (
     <>
-      {showPrivacyNote && <footer className="muted">{t.footer.privacyNote}</footer>}
+      {showPrivacyNote && (
+        <footer className="muted">
+          {t.footer.privacyNote}{" "}
+          <button type="button" className="text-link" onClick={onShowPrivacy}>
+            {t.footer.privacyLink}
+          </button>
+        </footer>
+      )}
       <div className="app-meta">
         <p>
           {before}

@@ -36,6 +36,11 @@ export const de = {
     amountPlaceholder: "z. B. 1599 für ein neues Handy",
     amountUnit: "€",
     settingsMissing: "Bitte zuerst die Gehaltsdaten in den Einstellungen vollständig und gültig ausfüllen.",
+    /** Below that hint: opens the settings. */
+    settingsLink: "Gehaltsdaten ausfüllen",
+    /** Below the result: what every verdict is based on, so nobody has to remember the settings. */
+    basis: (wage: string) => `Gerechnet mit ${wage} netto pro Stunde.`,
+    basisLink: "Gehaltsdaten ändern",
     /** Shown while no amount is entered; one at random per page load. */
     emptyPrompts: [
       "Na, was willst du dir gönnen? Tipp den Preis ein.",
@@ -57,18 +62,22 @@ export const de = {
     level2CommentSmall: "Ein ordentliches Stück deines Arbeitstags. Brauchst du das wirklich?",
     level3Headline: (time: string) => `${time} Schufterei.`,
     level3Comment: "Schlaf lieber noch eine Nacht drüber.",
-    level4Headline: (time: string) => `${time} Arbeit. Ernsthaft?`,
+    /** No "Arbeit" after the time: from Stufe 4 on it always holds "Arbeitstage". */
+    level4Headline: (time: string) => `${time}. Ernsthaft?`,
     level4Comment: (weeks: string) => `${weeks} deines Lebens. Das muss es dir wert sein.`,
     /** Muted line from Stufe 3 on: the Betrag and the exact working time. */
     greyLine: (amount: string, time: string) => `${amount} · ≈ ${time}`,
   },
 
-  /** Unit words as [singular, plural] and the joiner of two units ("6 Tage und 1 Stunde"). */
+  /**
+   * Unit words as [singular, plural] and the joiner of two units ("6 Arbeitstage und 1 Stunde"). Days and weeks are
+   * working days and weeks (a day has the hours per working day), so the words say so.
+   */
   units: {
     minute: ["Minute", "Minuten"] as [string, string],
     hour: ["Stunde", "Stunden"] as [string, string],
-    day: ["Tag", "Tage"] as [string, string],
-    week: ["Woche", "Wochen"] as [string, string],
+    day: ["Arbeitstag", "Arbeitstage"] as [string, string],
+    week: ["Arbeitswoche", "Arbeitswochen"] as [string, string],
     and: "und",
   },
 
@@ -149,7 +158,9 @@ export const de = {
 
   footer: {
     /** Shown in the calculator view only. */
-    privacyNote: "Alle Angaben bleiben lokal in deinem Browser. Details unter „Einstellungen“.",
+    privacyNote: "Alle Angaben bleiben lokal in deinem Browser.",
+    /** After the note: opens the settings at the privacy card. */
+    privacyLink: "Mehr zum Datenschutz",
     /** Text around the commit link: "Version 0.4.14 (<commit>) ·", followed by the GitHub logo. */
     versionLine: (version: string) => ({ before: `Version ${version} (`, after: ") ·" }),
     commitTitle: "Diesen Stand auf GitHub ansehen",
