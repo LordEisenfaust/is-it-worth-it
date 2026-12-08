@@ -96,6 +96,8 @@ export const de = {
     /** One line of the holiday list: date and name. */
     holidayLine: (date: string, name: string) => `${date} – ${name}`,
     holidayOffDay: " (laut Auswahl kein Arbeitstag, nicht abgezogen)",
+    /** Below the summary once the Gehaltsdaten are usable: the way on to the calculator. */
+    toCalculator: "Passt. Zum Rechner",
   },
 
   /** Display order Monday to Sunday; `value` follows JavaScript (0 = Sunday). */

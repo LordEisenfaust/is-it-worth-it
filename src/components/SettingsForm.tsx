@@ -20,9 +20,11 @@ interface Props {
   onChange: (draft: SettingsDraft) => void;
   /** Text fields report a touch on blur, workdays and state on change. */
   onTouch: (input: SettingsInput) => void;
+  /** Shown once the Gehaltsdaten are usable, so the first start does not end below the form. */
+  onShowCalculator: () => void;
 }
 
-export function SettingsForm({ draft, outcome, errors, onChange, onTouch }: Props) {
+export function SettingsForm({ draft, outcome, errors, onChange, onTouch, onShowCalculator }: Props) {
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
 
@@ -195,6 +197,11 @@ export function SettingsForm({ draft, outcome, errors, onChange, onTouch }: Prop
             </ul>
           </details>
         </div>
+      )}
+      {info && (
+        <button type="button" className="to-calculator" onClick={onShowCalculator}>
+          {t.settings.toCalculator}
+        </button>
       )}
     </section>
   );

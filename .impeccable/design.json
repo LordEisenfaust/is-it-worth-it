@@ -233,8 +233,8 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Hauptaktion und aktive Ansicht.",
-      "html": "<button class=\"ds-btn-primary\">Rechner</button>",
+      "description": "Einzige echte Aktion: „Passt. Zum Rechner“ nach gültigen Gehaltsdaten.",
+      "html": "<button class=\"ds-btn-primary\">Passt. Zum Rechner</button>",
       "css": ".ds-btn-primary{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--accent,#f26b1d);background:var(--accent,#f26b1d);color:var(--accent-text,#1f2527);cursor:pointer}.ds-btn-primary:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
     },
     {

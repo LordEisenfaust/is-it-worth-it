@@ -400,6 +400,13 @@ button.danger {
   outline-offset: 2px;
 }
 
+/* The one real action of the settings: filled orange, full width at the end of the Gehaltsdaten card. */
+.to-calculator {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+}
+
 .summary {
   margin-top: 1rem;
   padding-top: 1rem;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { Calculator } from "./components/Calculator";
 import { PrivacyPanel } from "./components/PrivacyPanel";
@@ -23,6 +23,13 @@ export function App() {
   const outcome = useMemo(() => evaluateSettings(draft, year), [draft, year]);
   const errors = useMemo(() => visibleErrors(outcome, touched), [outcome, touched]);
 
+  // Counts the switches to the calculator, so the Rechner can focus its amount field after each one.
+  const [calculatorFocus, setCalculatorFocus] = useState(0);
+  const showCalculator = () => {
+    dispatch({ type: "showView", view: "calculator" });
+    setCalculatorFocus((n) => n + 1);
+  };
+
   // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand.
   const deleteEverything = () => dispatch({ type: "reset", preferences: resetPreferences() });
 
@@ -38,7 +45,7 @@ export function App() {
           type="button"
           className="view-tab"
           aria-current={view === "calculator" ? "page" : undefined}
-          onClick={() => dispatch({ type: "showView", view: "calculator" })}
+          onClick={showCalculator}
         >
           {t.app.navCalculator}
         </button>
@@ -55,7 +62,7 @@ export function App() {
       <main>
         {/* Kept mounted (just hidden) so the entered amount survives a visit to the settings. */}
         <div hidden={view !== "calculator"}>
-          <Calculator outcome={outcome} />
+          <Calculator focusRequest={calculatorFocus} outcome={outcome} />
         </div>
         {view === "settings" && (
           <div id="settings-panel">
@@ -65,6 +72,7 @@ export function App() {
               errors={errors}
               onChange={(edited) => dispatch({ type: "editDraft", draft: edited })}
               onTouch={(input) => dispatch({ type: "touch", input })}
+              onShowCalculator={showCalculator}
             />
             <section aria-labelledby="theme-title" className="card">
               <h2 id="theme-title">{t.theme.legend}</h2>
