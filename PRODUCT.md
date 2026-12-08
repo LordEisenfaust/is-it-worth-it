@@ -12,7 +12,7 @@ Spontankäufer am Handy: Menschen in Deutschland, die gerade etwas im Warenkorb 
 
 ## Product Purpose
 
-„Lohnt es?“ (Untertitel: „Der Rechner, den dein Warenkorb hasst.“) rechnet einen Eurobetrag in die eigene Arbeitszeit um, z. B. 600 € → „4 Tage und 2 Stunden“, und kommentiert das Ergebnis. Erfolg heißt: Der Moment zwischen „will ich haben“ und „kaufen“ bekommt einen spürbaren Gegenwert, und die Person entscheidet bewusster, ob es das wert ist.
+„Lohnt es?“ (Untertitel: „Der Rechner, den dein Warenkorb hasst.“) rechnet einen Eurobetrag in die eigene Arbeitszeit um, z. B. 600 € → „4 Arbeitstage und 2 Stunden“, und kommentiert das Ergebnis. Erfolg heißt: Der Moment zwischen „will ich haben“ und „kaufen“ bekommt einen spürbaren Gegenwert, und die Person entscheidet bewusster, ob es das wert ist.
 
 ## Positioning
 
@@ -29,7 +29,7 @@ Der freche Ton ist der Kern. Ein gewöhnlicher Stundenlohn-Rechner liefert eine 
 
 - Zwei Ansichten: **Rechner** und **Einstellungen** (Gehaltsdaten). Dazu Darstellung (System/Hell/Dunkel), Datenschutz-Hinweis mit „Alle gespeicherten Daten löschen“, Fußzeile mit Version, Commit-Hash, GitHub-Logo und zufälligem Spruch.
 - Gehaltsdaten: Jahres- oder Monatsnetto (12–16 Monatsgehälter), Wochenstunden, frei wählbare Arbeitstage Mo–So, Urlaubstage, Bundesland für Feiertage (alle 16, fest eingebaute Tabelle, Osterformel).
-- Ergebnis immer in höchstens zwei ganzen Einheiten (Minuten; Stunden und Minuten; Tage und Stunden). Ab Stufe 3 zusätzlich die graue Zeile mit Betrag und genauer Zeit.
+- Ergebnis immer in höchstens zwei ganzen Einheiten (Minuten; Stunden und Minuten; Arbeitstage und Stunden). Ab Stufe 3 zusätzlich die graue Zeile mit Betrag und genauer Zeit. Unter dem Ergebnis steht immer der Netto-Stundenlohn, mit dem gerechnet wird, samt Link zu den Gehaltsdaten.
 - Kein Backend, kein Login, kein Tracking; Speicherung nur in localStorage (Präfix `iiwi:`).
 - React + Vite + TypeScript, statisches Build (`base: "./"`), live unter https://lohnt.es (GitHub Pages).
 - Oberfläche nur Deutsch; alle sichtbaren Texte ausschließlich im Textkatalog `src/i18n/de.ts`.

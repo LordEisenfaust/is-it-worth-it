@@ -34,7 +34,7 @@ function count(value: number, singular: string, plural: string): string {
   return `${text} ${text === "1" ? singular : plural}`;
 }
 
-/** "6 Tage und 1 Stunde"; the smaller unit is left out when it is zero. */
+/** "6 Arbeitstage und 1 Stunde"; the smaller unit is left out when it is zero. */
 function pair(big: number, bigWords: [string, string], small: number, smallWords: [string, string]): string {
   const head = count(big, ...bigWords);
   return small === 0 ? head : `${head} ${t.units.and} ${count(small, ...smallWords)}`;
@@ -44,7 +44,7 @@ const { minute: MINUTE, hour: HOUR, day: DAY, week: WEEK } = t.units;
 
 export interface WorkTimeParts {
   unit: TimeUnit;
-  /** At most two units, e.g. "45 Minuten", "3 Stunden und 48 Minuten", "6 Tage und 1 Stunde". */
+  /** At most two units, e.g. "45 Minuten", "3 Stunden und 48 Minuten", "6 Arbeitstage und 1 Stunde". */
   text: string;
   /** Whole working days in the text (0 below one day). */
   days: number;
@@ -83,7 +83,7 @@ export function formatHoursMinutes(hours: number): string {
   return h === 0 ? count(totalMinutes, ...MINUTE) : pair(h, HOUR, totalMinutes - h * 60, MINUTE);
 }
 
-/** "2 Wochen und 2 Tage" for working days, with a week of `workdaysPerWeek` days. */
+/** "2 Arbeitswochen und 2 Arbeitstage" for working days, with a week of `workdaysPerWeek` days. */
 export function formatWeeksDays(days: number, workdaysPerWeek: number): string {
   let weeks = Math.floor(days / workdaysPerWeek);
   let restDays = Math.round(days - weeks * workdaysPerWeek);

@@ -50,13 +50,13 @@ test("Erststart zeigt die Einstellungen, danach rechnet der Rechner in vier Stuf
     {
       value: "600",
       level: 3,
-      text: t.verdict.level3Headline("3 Tage und 6 Stunden"),
+      text: t.verdict.level3Headline("3 Arbeitstage und 6 Stunden"),
       grey: t.verdict.greyLine("600,00 €", "29 Stunden und 44 Minuten"),
     },
     {
       value: "2000",
       level: 4,
-      text: t.verdict.level4Headline("12 Tage und 3 Stunden"),
+      text: t.verdict.level4Headline("12 Arbeitstage und 3 Stunden"),
       grey: t.verdict.greyLine("2.000,00 €", "99 Stunden und 7 Minuten"),
     },
   ];
@@ -69,7 +69,7 @@ test("Erststart zeigt die Einstellungen, danach rechnet der Rechner in vier Stuf
     if (c.grey) await expect(grey).toHaveText(c.grey);
     else await expect(grey).toHaveCount(0);
   }
-  await expect(result(page)).toContainText(t.verdict.level4Comment("2 Wochen und 2 Tage"));
+  await expect(result(page)).toContainText(t.verdict.level4Comment("2 Arbeitswochen und 2 Arbeitstage"));
 
   await amount.fill("abc");
   await expect(result(page)).toContainText(t.validation.amountInvalid);
@@ -121,10 +121,10 @@ test("Mehr Monatsgehälter machen die Stunde wertvoller", async ({ page }) => {
   await expect(months).toHaveValue("14");
   await expect(summary(page)).toContainText("42.000,00 €");
 
-  // 42.000 € / 1784 h = 23,54 €/h, so 600 € take fewer hours than with 12 salaries (3 Tage und 6 Stunden).
+  // 42.000 € / 1784 h = 23,54 €/h, so 600 € take fewer hours than with 12 salaries (3 Arbeitstage und 6 Stunden).
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByLabel(t.calculator.amountLabel).fill("600");
-  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Tage und 1 Stunde"));
+  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Arbeitstage und 1 Stunde"));
 });
 
 test("Jahresnetto rechnet wie das entsprechende Monatsnetto", async ({ page }) => {
@@ -134,7 +134,7 @@ test("Jahresnetto rechnet wie das entsprechende Monatsnetto", async ({ page }) =
   await page.getByLabel(t.settings.netLabelYearly).fill("36000");
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByLabel(t.calculator.amountLabel).fill("600");
-  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Tage und 6 Stunden"));
+  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Arbeitstage und 6 Stunden"));
 });
 
 test("Das Bundesland bestimmt die Feiertage", async ({ page }) => {
@@ -239,6 +239,12 @@ test("Ungültige Gehaltsdaten zeigen Fehler und einen Hinweis im Rechner", async
   await expect(page.getByText(t.validation.netInvalid(t.settings.monthly))).toBeVisible();
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(result(page)).toContainText(t.calculator.settingsMissing);
+  // No hourly wage to show, only the way to the settings.
+  await expect(page.locator(".basis")).toHaveText(t.calculator.settingsLink);
+
+  // The way back leads straight to the top of the Gehaltsdaten.
+  await page.getByRole("button", { name: t.calculator.settingsLink }).click();
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
 });
 
 // NRW 2026, Mo–Fr: 261 Wochentage − 8 Feiertage = 253 Tage, also bleibt mit 253 Urlaubstagen keiner übrig.
@@ -380,6 +386,21 @@ test("Wer das Löschen abbricht, behält seine Daten", async ({ page }) => {
   await expect(page.getByLabel(t.calculator.amountLabel)).toBeVisible();
 });
 
+test("Der Rechner nennt seine Rechengrundlage und führt zu den Gehaltsdaten", async ({ page }) => {
+  await setUpSalary(page);
+  // 3000 € × 12 / (223 days × 8 h) = 20,18 €/h; shown before any Betrag, it does not change with it.
+  await expect(page.getByText(t.calculator.basis("20,18 €"))).toBeVisible();
+  await page.getByRole("button", { name: t.calculator.basisLink }).click();
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+});
+
+test("Der Datenschutz-Hinweis führt zur Datenschutz-Karte", async ({ page }) => {
+  await setUpSalary(page);
+  await page.getByRole("button", { name: t.footer.privacyLink }).click();
+  await expect(page.getByRole("heading", { name: t.privacy.title })).toBeFocused();
+  await expect(page.getByRole("heading", { name: t.privacy.title })).toBeInViewport();
+});
+
 test("Der Datenschutz-Hinweis unten steht nur in der Rechner-Ansicht", async ({ page }) => {
   const note = page.getByText(t.footer.privacyNote);
   await expect(note).toBeHidden();
@@ -437,7 +458,7 @@ test("Funktioniert nach dem ersten Besuch auch offline", async ({ page, context 
   await page.reload();
   await expect(page.getByRole("heading", { name: t.app.title })).toBeVisible();
   await page.getByLabel(t.calculator.amountLabel).fill("600");
-  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Tage und 6 Stunden"));
+  await expect(result(page)).toContainText(t.verdict.level3Headline("3 Arbeitstage und 6 Stunden"));
 });
 
 test("Hat eine Link-Vorschau für Messenger (Open Graph)", { tag: "@einmal" }, async ({ page, request }) => {

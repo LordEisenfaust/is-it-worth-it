@@ -511,6 +511,28 @@ footer {
   margin: 0 0 0.25rem;
 }
 
+/* An action inside running text (opens the settings): looks like a link, not like a button. */
+.text-link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.text-link:hover {
+  color: var(--text);
+}
+
+.basis {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .app-meta a {
   color: inherit;
   text-decoration: underline;

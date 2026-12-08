@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
+import { formatEuro } from "../lib/format";
 import { pickFrom } from "../lib/random";
 import type { SettingsOutcome } from "../lib/settings";
 import { evaluateAmount } from "../lib/verdict";
@@ -7,11 +8,13 @@ import { evaluateAmount } from "../lib/verdict";
 interface Props {
   /** Changes whenever the app switches to the calculator; the amount field then takes the focus. */
   focusRequest: number;
-  /** The evaluated Gehaltsdaten; their details are shown in the settings, not here. */
+  /** The evaluated Gehaltsdaten; only the hourly wage is shown here, the details are in the settings. */
   outcome: SettingsOutcome;
+  /** Opens the settings, from the line below the result. */
+  onShowSettings: () => void;
 }
 
-export function Calculator({ focusRequest, outcome }: Props) {
+export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
   const [amountText, setAmountText] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
   // 0 is the page load: no focus then, so a phone does not open its keyboard unasked.
@@ -77,6 +80,14 @@ export function Calculator({ focusRequest, outcome }: Props) {
             <p className="muted">{emptyPrompt}</p>
           )}
         </div>
+
+        {/* Outside the live region: it changes only with the settings, not with the Betrag. */}
+        <p className="muted basis">
+          {outcome.ok && <>{t.calculator.basis(formatEuro(outcome.info.hourlyWage))} </>}
+          <button type="button" className="text-link" onClick={onShowSettings}>
+            {outcome.ok ? t.calculator.basisLink : t.calculator.settingsLink}
+          </button>
+        </p>
       </form>
     </section>
   );
