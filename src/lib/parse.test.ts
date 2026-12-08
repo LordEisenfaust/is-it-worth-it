@@ -14,11 +14,25 @@ describe("parseNumber", () => {
     ["€50", 50],
     ["0,5", 0.5],
     ["1.500", 1500],
+    // Shop formats: whole euros with a dash, "EUR" or "Euro" instead of the sign.
+    ["1.299,-", 1299],
+    ["1.299,–", 1299],
+    ["49,-", 49],
+    ["49,99 EUR", 49.99],
+    ["EUR 49,99", 49.99],
+    ["49,99EUR", 49.99],
+    ["49,99 eur", 49.99],
+    ["50 Euro", 50],
+    ["€ 1.299,-", 1299],
+    // Typing on the way to "12,99" or "1.599": a trailing separator keeps the number so far.
+    ["12,", 12],
+    ["1.", 1],
+    ["1.599,", 1599],
   ])("parst %j", (input, expected) => {
     expect(parseNumber(input)).toBeCloseTo(expected, 6);
   });
 
-  it.each(["", "  ", "abc", "-5", "1,2,3", "12.34.5", "1e5", "NaN", ",5", "€", "€50€", "50 EUR"])("lehnt %j ab", (input) => {
+  it.each(["", "  ", "abc", "-5", "1,2,3", "12.34.5", "1e5", "NaN", ",5", "€", "€50€", "EUR", ",", ".", "12,,", "1..", "50 € EUR", "EUR50EUR", ",-", "12,-5", "50 Eurostar"])("lehnt %j ab", (input) => {
     expect(parseNumber(input)).toBeNaN();
   });
 });
