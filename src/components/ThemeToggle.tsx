@@ -10,7 +10,7 @@ interface Props {
 
 export function ThemeToggle({ value, onChange }: Props) {
   return (
-    <fieldset className="segmented">
+    <fieldset className="segmented wide">
       <legend>{t.theme.legend}</legend>
       {THEME_CHOICES.map((choice) => (
         <label key={choice}>

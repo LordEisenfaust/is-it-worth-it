@@ -118,23 +118,23 @@ components:
   segmented-option:
     backgroundColor: "transparent"
     textColor: "{colors.graphite-ink}"
-    padding: "0.4rem 0.9rem"
+    padding: "0 0.5rem"
+    height: "2.75rem"
   segmented-option-selected:
     backgroundColor: "{colors.anthracite}"
     textColor: "{colors.on-anthracite}"
-    padding: "0.4rem 0.9rem"
+    padding: "0 0.5rem"
+    height: "2.75rem"
   day-chip:
     backgroundColor: "transparent"
     textColor: "{colors.graphite-ink}"
     rounded: "{rounded.control}"
-    padding: "0.4rem 0.5rem"
-    width: "2.6rem"
+    height: "2.75rem"
   day-chip-selected:
     backgroundColor: "{colors.anthracite}"
     textColor: "{colors.on-anthracite}"
     rounded: "{rounded.control}"
-    padding: "0.4rem 0.5rem"
-    width: "2.6rem"
+    height: "2.75rem"
   card:
     backgroundColor: "{colors.receipt-white}"
     textColor: "{colors.graphite-ink}"
@@ -248,11 +248,11 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 - **Shape:** leicht gerundet (0.5rem), 1px Rahmen in derselben Farbe wie die Fläche bzw. Schrift.
 - **Primary:** Signalorange gefüllt, Graphit-Schrift in 600, Innenabstand 0.6rem × 1rem. Für echte Aktionen; derzeit nur „Passt. Zum Rechner“ am Ende der Gehaltsdaten, sobald sie gültig sind (volle Breite, 2.75rem hoch). Im Erststart steht er zusätzlich direkt unter dem Netto, zusammen mit dem Stundenlohn („Macht … netto pro Stunde.“ im Stil `label`, 1rem, 600) und dem Hinweis auf die vorausgefüllten Felder, oben und unten durch Haarlinien abgesetzt, ohne eigene Fläche. Danach hat das Betragsfeld den Fokus.
 - **Danger:** transparent, Schrift und Rahmen in Belegrot. Nur „Alle gespeicherten Daten löschen“, mit Bestätigungsdialog.
-- **Text-Link** (`.text-link`): Buttons mitten im Text, die nur in eine andere Ansicht führen („Gehaltsdaten ändern“ unter dem Ergebnis, „Mehr zum Datenschutz“ in der Fußzeile). Ohne Fläche und Rahmen, in der Textfarbe der Umgebung, unterstrichen mit 2px Abstand, beim Überfahren in voller Textfarbe; die Zeile darum ist `small` (0.875rem). Kein Orange: es ist Navigation, keine Aktion.
+- **Text-Link** (`.text-link`): Buttons mitten im Text, die nur in eine andere Ansicht führen („Gehaltsdaten ändern“ unter dem Ergebnis, „Mehr zum Datenschutz“ in der Fußzeile). Ohne Fläche und Rahmen, in der Textfarbe der Umgebung, unterstrichen mit 2px Abstand, beim Überfahren in voller Textfarbe; die Zeile darum ist `small` (0.875rem). 0.6rem Innenabstand oben und unten (mit gleich großem negativem Außenabstand) machen die Tippfläche daumengroß, ohne die Zeile zu verschieben. Kein Orange: es ist Navigation, keine Aktion.
 - **Hover / Focus:** kein eigener Hover-Zustand; Fokus über den gemeinsamen 3px-Ring. Deaktiviert: 50 % Deckkraft. Text-Links haben als einzige einen Hover (volle Textfarbe).
 
 ### Chips
-- **Style:** Wochentag-Chips (Mo–So) als versteckte Checkboxen mit sichtbarem Kästchen, mindestens 2.6rem breit, 1px Stahlrand, Abstand 0.4rem, umbrechend.
+- **Style:** Wochentag-Chips (Mo–So) als versteckte Checkboxen mit sichtbarem Kästchen, immer eine Reihe aus sieben gleich breiten Spalten (Grid, Abstand 0.4rem), 2.75rem hoch, 1px Stahlrand. So steht nie ein Tag allein in einer zweiten Zeile.
 - **State:** gewählt = Anthrazit gefüllt, Rahmen in Graphit, helle Schrift; nicht gewählt = transparent.
 
 ### Cards / Containers
@@ -270,11 +270,11 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 - **Slider:** native Range mit `accent-color` gebranntes Orange, Wert steht im Label („Monatsgehälter pro Jahr: 12“).
 
 ### Navigation
-- **Segment-Umschalter:** Darstellung (System/Hell/Dunkel) und Eingabeart (Monats-/Jahresnetto) als Radio-Gruppen in einem Block; gewählt = Anthrazit. Die Legende ist nur für Screenreader sichtbar. Die Variante `wide` füllt die ganze Breite.
+- **Segment-Umschalter:** Darstellung (System/Hell/Dunkel) und Eingabeart (Monats-/Jahresnetto) als Radio-Gruppen in einem Block; gewählt = Anthrazit. Die Legende ist nur für Screenreader sichtbar. Beide sind `wide` und füllen die ganze Breite; jede Option 2.75rem hoch, 0.5rem Innenabstand seitlich, damit „Monatsnetto | Jahresnetto“ auch bei 320px in einer Reihe bleibt.
 - **Ansichtswechsel:** zwei Buttons („Rechner“, „Einstellungen“) als ein Block über die volle Breite, 2.75rem hoch; die aktuelle Ansicht in Anthrazit mit `aria-current="page"`, die andere transparent mit Stahlrand. Kein Orange: Navigation ist Auswahl, keine Aktion.
 
 ### Verdict (Signature Component)
-Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1rem Abstand darüber. Selbst keine Live-Region: Screenreader hören das Ergebnis über eine versteckte Statuszeile (`#calc-announce`), die erst 700 ms nach dem letzten Tastendruck nachzieht, bei „Fertig“ sofort. Drei Inhalte:
+Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1.5rem unter dem Betragsfeld, damit dessen Fokusring der Linie nicht zu nahe kommt. Selbst keine Live-Region: Screenreader hören das Ergebnis über eine versteckte Statuszeile (`#calc-announce`), die erst 700 ms nach dem letzten Tastendruck nachzieht, bei „Fertig“ sofort. Drei Inhalte:
 - **Leer:** 1px gestrichelte Linie in Stahl, darunter ein zufälliger Leertext in verblasster Tinte.
 - **Hinweis:** gleiche Linie, darunter ein Fehlertext in Belegrot.
 - **Verdict:** Überschrift in Verdict-Typo der jeweiligen Stufe, Kommentar in Body, darunter in jeder Stufe die graue Zeile (nur der erkannte Betrag) in Small mit `tabular-nums`. Die Abrisslinie eskaliert mit: 1px gestrichelt Stahl (1), 2px gestrichelt Ocker (2), 3px gestrichelt Signalorange (3), 4px durchgezogen Belegrot (4).
