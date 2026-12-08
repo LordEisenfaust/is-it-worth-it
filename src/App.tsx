@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { Calculator } from "./components/Calculator";
-import { DELETE_BUTTON_ID, PrivacyPanel } from "./components/PrivacyPanel";
+import { DELETE_BUTTON_ID, PrivacyPanel, UNDO_BUTTON_ID } from "./components/PrivacyPanel";
 import { FIELD_INPUT_IDS, SettingsForm } from "./components/SettingsForm";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { t } from "./i18n";
-import { appReducer, canRevert, canUndoReset, initAppState, type View } from "./lib/appState";
+import { appReducer, canRevert, canUndoDelete, initAppState, type View } from "./lib/appState";
 import { loadPreferences, resetPreferences, savePreferences } from "./lib/preferences";
 import { evaluateSettings, visibleErrors } from "./lib/settings";
 import { applyTheme } from "./lib/theme";
@@ -23,12 +23,7 @@ export function App() {
   const outcome = useMemo(() => evaluateSettings(draft, year), [draft, year]);
   const errors = useMemo(() => visibleErrors(outcome, touched), [outcome, touched]);
 
-  // Set by "Änderungen zurücksetzen" for the status line; any later change or switch of the view clears it.
-  const [reverted, setReverted] = useState(false);
-  const showView = (next: View) => {
-    dispatch({ type: "showView", view: next });
-    setReverted(false);
-  };
+  const showView = (next: View) => dispatch({ type: "showView", view: next });
 
   // Counts the switches to the calculator, so the Rechner can focus its amount field after each one.
   const [calculatorFocus, setCalculatorFocus] = useState(0);
@@ -51,24 +46,22 @@ export function App() {
   };
 
   // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand, which keeps the
-  // Löschstand in memory for "Rückgängig". The delete button disappears with the data (Erststart again), so the
-  // focus moves to the top of the now empty form.
+  // Löschstand in memory for "Rückgängig". The delete button disappears with the data (Erststart again); the
+  // focus moves to "Rückgängig" in its place, so keyboard users reach it within its time.
   const deleteEverything = () => {
-    dispatch({ type: "reset", preferences: resetPreferences() });
-    setReverted(false);
-    setFocusTarget("settings-title");
+    dispatch({ type: "deleteAll", preferences: resetPreferences() });
+    setFocusTarget(UNDO_BUTTON_ID);
   };
 
   // Gehaltsdaten and Darstellung come back (and are saved again); the user carries on at the delete button.
   const undoDelete = () => {
-    dispatch({ type: "undoReset" });
+    dispatch({ type: "undoDelete" });
     setFocusTarget(DELETE_BUTTON_ID);
   };
 
   // The draft is back to the Stand beim Betreten (and saved as always); the focus goes to the top of the form.
   const revertDraft = () => {
     dispatch({ type: "revertDraft" });
-    setReverted(true);
     setFocusTarget("settings-title");
   };
 
@@ -113,16 +106,11 @@ export function App() {
               draft={draft}
               outcome={outcome}
               errors={errors}
-              onChange={(edited) => {
-                dispatch({ type: "editDraft", draft: edited });
-                setReverted(false);
-              }}
+              onChange={(edited) => dispatch({ type: "editDraft", draft: edited })}
               onTouch={(input) => dispatch({ type: "touch", input })}
               onShowCalculator={showCalculator}
               firstStart={firstStart}
-              canRevert={canRevert(state)}
-              reverted={reverted}
-              onRevert={revertDraft}
+              revert={{ possible: canRevert(state), done: state.reverted, onRevert: revertDraft }}
             />
             {/* Erststart: only what leads to the first verdict, plus the promise that the salary stays here. */}
             {!firstStart && (
@@ -134,9 +122,10 @@ export function App() {
             <PrivacyPanel
               onDeleteAll={deleteEverything}
               canDelete={!firstStart}
-              canUndo={canUndoReset(state)}
+              canUndo={canUndoDelete(state)}
               onUndo={undoDelete}
-              onUndoExpired={() => dispatch({ type: "dropUndo" })}
+              onUndoExpired={() => dispatch({ type: "expireUndo" })}
+              onUndoFocusLost={() => document.getElementById("settings-title")?.focus()}
             />
           </div>
         )}

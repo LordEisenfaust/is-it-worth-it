@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appReducer, canRevert, canUndoReset, initAppState, type AppState } from "./appState";
+import { appReducer, canRevert, canUndoDelete, initAppState, type AppState } from "./appState";
 import { defaultDraft, type SettingsDraft } from "./settings";
 
 /** Every touchable input, sorted; written out so a shrinking ALL_INPUTS would show. */
@@ -42,10 +42,11 @@ describe("appReducer", () => {
     view: "calculator",
     touched: new Set(["net", "weeklyHours"]),
     firstStart: false,
+    reverted: false,
   };
 
   it("„Alle Daten löschen“ übernimmt die frischen Werte, nichts berührt, Ansicht bleibt", () => {
-    const state = appReducer(running, { type: "reset", preferences: { draft: defaultDraft, theme: "system" } });
+    const state = appReducer(running, { type: "deleteAll", preferences: { draft: defaultDraft, theme: "system" } });
     expect(state.draft).toEqual(defaultDraft);
     expect(state.theme).toBe("system");
     expect([...state.touched]).toEqual([]);
@@ -102,6 +103,25 @@ describe("appReducer", () => {
       expect(canRevert(back)).toBe(false);
     });
 
+    it("„Zurückgesetzt“ gilt bis zur nächsten Änderung, Darstellung, Berührung, Ansicht oder Löschen", () => {
+      const reverted = appReducer(appReducer(entered(), { type: "editDraft", draft: withoutMonday }), {
+        type: "revertDraft",
+      });
+      expect(reverted.reverted).toBe(true);
+      const ends = [
+        appReducer(reverted, { type: "editDraft", draft: withoutMonday }),
+        appReducer(reverted, { type: "chooseTheme", theme: "light" }),
+        appReducer(reverted, { type: "touch", input: "state" }),
+        appReducer(reverted, { type: "showView", view: "calculator" }),
+        appReducer(reverted, { type: "deleteAll", preferences: { draft: defaultDraft, theme: "system" } }),
+      ];
+      for (const state of ends) expect(state.reverted).toBe(false);
+    });
+
+    it("ohne Stand beim Betreten meldet Zurücksetzen nichts", () => {
+      expect(appReducer(running, { type: "revertDraft" }).reverted).toBe(false);
+    });
+
     it("auch ungültige Gehaltsdaten lassen sich zurücksetzen", () => {
       const broken = appReducer(entered(), { type: "editDraft", draft: { ...own, weeklyHours: "" } });
       expect(canRevert(broken)).toBe(true);
@@ -135,7 +155,7 @@ describe("appReducer", () => {
 
     it("„Alle Daten löschen“ beginnt den Erststart ohne Stand beim Betreten", () => {
       const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
-      const deleted = appReducer(edited, { type: "reset", preferences: { draft: defaultDraft, theme: "system" } });
+      const deleted = appReducer(edited, { type: "deleteAll", preferences: { draft: defaultDraft, theme: "system" } });
       expect(canRevert(appReducer(deleted, { type: "editDraft", draft: own }))).toBe(false);
     });
   });
@@ -143,30 +163,45 @@ describe("appReducer", () => {
     const fresh = { draft: defaultDraft, theme: "system" as const };
     /** Deleted from the settings, with `own` as draft and Stand beim Betreten. */
     const deleted = () =>
-      appReducer(appReducer(running, { type: "showView", view: "settings" }), { type: "reset", preferences: fresh });
+      appReducer(appReducer(running, { type: "showView", view: "settings" }), { type: "deleteAll", preferences: fresh });
 
     it("ohne Löschen gibt es nichts rückgängig zu machen", () => {
-      expect(canUndoReset(running)).toBe(false);
+      expect(canUndoDelete(running)).toBe(false);
     });
 
     it("Löschen legt den Löschstand an", () => {
-      expect(canUndoReset(deleted())).toBe(true);
+      expect(canUndoDelete(deleted())).toBe(true);
     });
 
     it("Rückgängig stellt Entwurf, Darstellung und berührte Eingaben her und beendet den Erststart", () => {
-      const undone = appReducer(deleted(), { type: "undoReset" });
+      const undone = appReducer(deleted(), { type: "undoDelete" });
       expect(undone.draft).toEqual(own);
       expect(undone.theme).toBe("dark");
       expect([...undone.touched]).toEqual(["net", "weeklyHours"]);
       expect(undone.firstStart).toBe(false);
       expect(undone.view).toBe("settings");
-      expect(canUndoReset(undone)).toBe(false);
+      expect(canUndoDelete(undone)).toBe(false);
     });
 
     it("nach Rückgängig lassen sich spätere Änderungen wieder zurücksetzen wie vor dem Löschen", () => {
-      const undone = appReducer(deleted(), { type: "undoReset" });
+      const undone = appReducer(deleted(), { type: "undoDelete" });
       const edited = appReducer(undone, { type: "editDraft", draft: { ...own, net: "1" } });
       expect(appReducer(edited, { type: "revertDraft" }).draft).toEqual(own);
+    });
+
+    it("ein erneuter Tipp auf die gezeigte Ansicht lässt Löschstand und Stand beim Betreten stehen", () => {
+      const edited = appReducer(appReducer(running, { type: "showView", view: "settings" }), {
+        type: "editDraft",
+        draft: { ...own, net: "1" },
+      });
+      const tappedAgain = appReducer(
+        appReducer(edited, { type: "deleteAll", preferences: fresh }),
+        { type: "showView", view: "settings" },
+      );
+      expect(canUndoDelete(tappedAgain)).toBe(true);
+      const undone = appReducer(tappedAgain, { type: "undoDelete" });
+      expect(undone.draft).toEqual({ ...own, net: "1" });
+      expect(appReducer(undone, { type: "revertDraft" }).draft).toEqual(own);
     });
 
     it("Bearbeiten, Darstellung wählen, Ansichtswechsel und Verwerfen machen das Löschen endgültig", () => {
@@ -174,12 +209,11 @@ describe("appReducer", () => {
         appReducer(deleted(), { type: "editDraft", draft: own }),
         appReducer(deleted(), { type: "chooseTheme", theme: "light" }),
         appReducer(deleted(), { type: "showView", view: "calculator" }),
-        appReducer(deleted(), { type: "showView", view: "settings" }),
-        appReducer(deleted(), { type: "dropUndo" }),
+        appReducer(deleted(), { type: "expireUndo" }),
       ];
       for (const state of ends) {
-        expect(canUndoReset(state)).toBe(false);
-        expect(appReducer(state, { type: "undoReset" })).toBe(state);
+        expect(canUndoDelete(state)).toBe(false);
+        expect(appReducer(state, { type: "undoDelete" })).toBe(state);
       }
     });
   });
