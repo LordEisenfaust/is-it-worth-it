@@ -18,7 +18,7 @@ export function Calculator({ outcome }: Props) {
 
   return (
     <section aria-labelledby="calc-title" className="card">
-      <h2 id="calc-title">{t.calculator.title}</h2>
+      <h2 id="calc-title" className="visually-hidden">{t.calculator.title}</h2>
       <form onSubmit={(e) => e.preventDefault()}>
         <div className="field">
           <label htmlFor="amount">{t.calculator.amountLabel}</label>
@@ -50,7 +50,7 @@ export function Calculator({ outcome }: Props) {
             <>
               <p className="result-primary">{result.headline}</p>
               <p>{result.comment}</p>
-              {result.greyLine && <p className="muted">{result.greyLine}</p>}
+              {result.greyLine && <p className="muted result-figures">{result.greyLine}</p>}
             </>
           ) : result.kind === "hint" ? (
             <p className="error">{result.text}</p>
