@@ -3,13 +3,24 @@ import { t } from "../i18n";
 const GERMAN_NUMBER = /^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+(,\d+)?$/;
 const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
 
+/** One currency mark, in front ("€ 50", "EUR 49,99") or behind ("50 €", "49,99 EUR", "50 Euro"). */
+const CURRENCY = /^(?:€|euro?)(?=\d)|(?<=[\d.,\-–—])(?:€|euro?)$/i;
+/** Whole euros as price tags write them: "1.299,-" or "49,–". */
+const WHOLE_EUROS = /,[-–—]$/;
+/** A separator just typed on the way to "12,99" or "1.599" keeps the number so far. */
+const TRAILING_SEPARATOR = /(?<=\d)[.,]$/;
+
 /**
- * Parses user input such as "1.234,56", "1234,56", "1234.56" or "€ 50".
+ * Parses user input such as "1.234,56", "1234,56", "1234.56", "€ 50", "49,99 EUR" or "1.299,-".
+ * A trailing separator ("12,") counts as the number typed so far.
  * Returns NaN for empty, negative or otherwise malformed input.
  */
 export function parseNumber(input: string): number {
-  // One euro sign is allowed, in front ("€ 50") or behind ("50 €").
-  const text = input.trim().replace(/\s/g, "").replace(/^€(?=[^€]*$)|€$/, "");
+  const text = input
+    .replace(/\s/g, "")
+    .replace(CURRENCY, "")
+    .replace(WHOLE_EUROS, "")
+    .replace(TRAILING_SEPARATOR, "");
   if (text === "") return NaN;
   if (GERMAN_NUMBER.test(text)) return Number(text.replace(/\./g, "").replace(",", "."));
   if (PLAIN_NUMBER.test(text)) return Number(text);

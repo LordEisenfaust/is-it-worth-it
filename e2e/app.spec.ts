@@ -75,6 +75,25 @@ test("Erststart zeigt die Einstellungen, danach rechnet der Rechner in vier Stuf
   await expect(result(page)).toContainText(t.validation.amountInvalid);
 });
 
+test("Preise wie im Laden werden verstanden, beim Tippen blitzt kein Fehler auf", async ({ page }) => {
+  await setUpSalary(page);
+  const amount = page.getByLabel(t.calculator.amountLabel);
+
+  // 3000 € × 12 / (223 days × 8 h) = 20,18 €/h; 1.299 € are 64 h 22 min, i.e. 8 days, Stufe 4.
+  for (const price of ["1.299,-", "1.299 EUR", "EUR 1.299"]) {
+    await amount.fill(price);
+    await expect(result(page)).toHaveClass(/level-4/);
+  }
+
+  // Every state on the way to "12,99" is a number, so the error never shows.
+  await amount.fill("");
+  for (const key of "12,99") {
+    await amount.press(key);
+    await expect(result(page)).toHaveClass(/level-/);
+    await expect(result(page)).not.toContainText(t.validation.amountInvalid);
+  }
+});
+
 test("Mehr Monatsgehälter machen die Stunde wertvoller", async ({ page }) => {
   await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
   const months = page.getByLabel(t.settings.monthsLabel);
