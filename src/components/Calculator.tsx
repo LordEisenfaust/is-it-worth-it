@@ -22,11 +22,20 @@ export function Calculator({ focusRequest, outcome }: Props) {
   const [emptyPrompt] = useState(() => pickFrom(t.calculator.emptyPrompts));
 
   const result = evaluateAmount(amountText, outcome);
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  // "Fertig" on the phone keyboard submits the form: the keyboard closes and the whole verdict comes into view.
+  function closeKeyboard(e: React.FormEvent) {
+    e.preventDefault();
+    amountRef.current?.blur();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    statusRef.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }
 
   return (
     <section aria-labelledby="calc-title" className="card">
       <h2 id="calc-title" className="visually-hidden">{t.calculator.title}</h2>
-      <form onSubmit={(e) => e.preventDefault()}>
+      <form onSubmit={closeKeyboard}>
         <div className="field">
           <label htmlFor="amount">{t.calculator.amountLabel}</label>
           <div className="input-affix">
@@ -35,6 +44,7 @@ export function Calculator({ focusRequest, outcome }: Props) {
               id="amount"
               type="text"
               inputMode="decimal"
+              enterKeyHint="done"
               autoComplete="off"
               placeholder={t.calculator.amountPlaceholder}
               value={amountText}
@@ -50,6 +60,7 @@ export function Calculator({ focusRequest, outcome }: Props) {
         </div>
 
         <div
+          ref={statusRef}
           id="calc-status"
           className={result.kind === "verdict" ? `result level-${result.level}` : "result"}
           aria-live="polite"

@@ -125,10 +125,12 @@ export const de = {
     vacationMissing: "Bitte Urlaubstage eingeben (0 ist erlaubt).",
     vacationInvalid: "Urlaubstage müssen eine ganze Zahl von mindestens 0 sein.",
     vacationTooMany: "Ein Jahr hat nicht mehr als 366 Tage.",
+    /** The Betrag errors sit in the verdict's place, so they speak in its voice and show what works. */
     amountMissing: "Bitte einen Betrag eingeben.",
-    amountInvalid: "Bitte eine gültige, nicht negative Zahl eingeben.",
-    amountZero: "Der Betrag muss größer als 0 sein.",
-    amountTooLarge: "Der Betrag ist zu groß.",
+    amountInvalid: "Das ist kein Preis. Tipp z. B. 49,99 oder 1.299,- ein.",
+    amountNegative: "Minus? Dann verdienst du ja dran. Bitte ohne Vorzeichen.",
+    amountZero: "0 € kosten dich keine Sekunde. Tipp einen echten Preis ein.",
+    amountTooLarge: "So viel passt in keinen Warenkorb. Tipp einen kleineren Betrag ein.",
     noWorkingDaysLeft: "Mit diesen Urlaubstagen bleibt kein Arbeitstag im Jahr übrig.",
   },
 

@@ -49,6 +49,14 @@ describe("parseAmount", () => {
     expect(parseAmount("zehn").ok).toBe(false);
   });
 
+  it("nennt bei einem Minus die eigene Ursache, auch mit Währung", () => {
+    for (const input of ["-5", "- 49,99", "-1.299,-", "€ -50", "-50 EUR"]) {
+      expect(parseAmount(input)).toEqual({ ok: false, error: t.validation.amountNegative });
+    }
+    expect(parseAmount("abc")).toEqual({ ok: false, error: t.validation.amountInvalid });
+    expect(parseAmount("-abc")).toEqual({ ok: false, error: t.validation.amountInvalid });
+  });
+
   it("begrenzt den Betrag nach oben", () => {
     expect(parseAmount("1.000.000.000.000")).toEqual({ ok: true, amount: 1e12 });
     expect(parseAmount("1.000.000.000.001")).toEqual({ ok: false, error: t.validation.amountTooLarge });
