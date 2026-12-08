@@ -35,6 +35,11 @@ interface Props {
   onShowCalculator: () => void;
   /** Erststart: the way on to the calculator also sits right below the net salary, the one field without a default. */
   firstStart: boolean;
+  /** The draft differs from the Stand beim Betreten: shows "schon gespeichert" and the way back. */
+  canRevert: boolean;
+  /** Just reverted: the status line says so until the next change. */
+  reverted: boolean;
+  onRevert: () => void;
 }
 
 export function SettingsForm({
@@ -45,6 +50,9 @@ export function SettingsForm({
   onTouch,
   onShowCalculator,
   firstStart,
+  canRevert,
+  reverted,
+  onRevert,
 }: Props) {
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
@@ -242,16 +250,28 @@ export function SettingsForm({
           </details>
         </div>
       )}
-      {info ? (
-        <button type="button" className="to-calculator" onClick={onShowCalculator}>
-          {t.settings.toCalculator}
-        </button>
-      ) : (
+      {!info &&
         // Says why summary and button are missing. Not in the Erststart, which has its own line below the net salary.
         !firstStart &&
         !outcome.ok && (
           <p className="pending">{t.settings.pending(t.settings.fieldNames[firstInvalidField(outcome.errors)])}</p>
-        )
+        )}
+      {canRevert && (
+        <p className="revert-line">
+          {t.settings.revertSaved}{" "}
+          <button type="button" className="text-link" onClick={onRevert}>
+            {t.settings.revertLink}
+          </button>
+        </p>
+      )}
+      {/* Always rendered, so screen readers pick up the message when it appears. */}
+      <p className="revert-line" role="status">
+        {reverted ? t.settings.reverted : ""}
+      </p>
+      {info && (
+        <button type="button" className="to-calculator" onClick={onShowCalculator}>
+          {t.settings.toCalculator}
+        </button>
       )}
     </section>
   );

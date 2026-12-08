@@ -88,6 +88,18 @@ for (const theme of themes) {
       await expectNoViolations(page);
     });
 
+    test("Einstellungen mit Zeile zum Zurücksetzen", async ({ page }) => {
+      await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+      await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+      await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+      await page.getByLabel(t.settings.vacationLabel).fill("25");
+      await expect(page.getByRole("button", { name: t.settings.revertLink })).toBeVisible();
+      await expectNoViolations(page);
+      await page.getByRole("button", { name: t.settings.revertLink }).click();
+      await expect(page.getByText(t.settings.reverted)).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test("Auswahl in Ansichtswechsel, Segmenten und Wochentagen", async ({ page }) => {
       await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
       await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();

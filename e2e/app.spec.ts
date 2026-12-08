@@ -395,6 +395,55 @@ async function openSettingsWithData(page: Page) {
   await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
 }
 
+const revertLink = (page: Page) => page.getByRole("button", { name: t.settings.revertLink });
+
+test("Änderungen zurücksetzen: der Stand beim Betreten kommt zurück, auch gespeichert", async ({ page }) => {
+  await openSettingsWithData(page);
+  const monday = page.getByLabel(weekday(1), { exact: true });
+  // Just looking changes nothing, so there is nothing to revert.
+  await expect(revertLink(page)).toHaveCount(0);
+
+  await monday.uncheck();
+  await expect(page.getByText(t.settings.revertSaved)).toBeVisible();
+  await revertLink(page).click();
+
+  await expect(monday).toBeChecked();
+  await expect(revertLink(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: t.settings.reverted })).toBeAttached();
+  await page.reload();
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(monday).toBeChecked();
+});
+
+test("Änderungen zurücksetzen hilft auch aus ungültigen Gehaltsdaten heraus", async ({ page }) => {
+  await openSettingsWithData(page);
+  const weekly = page.getByLabel(t.settings.weeklyHoursLabel);
+  await weekly.fill("");
+  await weekly.blur();
+  await expect(page.getByText(t.settings.pending(t.settings.fieldNames.weeklyHours))).toBeVisible();
+  await revertLink(page).click();
+  await expect(weekly).toHaveValue("40");
+  await expect(summary(page)).toBeVisible();
+});
+
+test("Nach Rechner und zurück ist der neue Stand der Ausgangspunkt", async ({ page }) => {
+  await openSettingsWithData(page);
+  await page.getByLabel(weekday(1), { exact: true }).uncheck();
+  await expect(revertLink(page)).toBeVisible();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(revertLink(page)).toHaveCount(0);
+  await expect(page.getByLabel(weekday(1), { exact: true })).not.toBeChecked();
+});
+
+test("Im Erststart gibt es nichts zurückzusetzen", async ({ page }) => {
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await page.getByLabel(weekday(1), { exact: true }).uncheck();
+  await expect(summary(page)).toBeVisible();
+  await expect(revertLink(page)).toHaveCount(0);
+});
+
 test("Darstellung lässt sich umschalten und wird gemerkt", async ({ page }) => {
   await openSettingsWithData(page);
   const root = page.locator("html");

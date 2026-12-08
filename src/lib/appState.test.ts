@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appReducer, initAppState, type AppState } from "./appState";
+import { appReducer, canRevert, initAppState, type AppState } from "./appState";
 import { defaultDraft, type SettingsDraft } from "./settings";
 
 /** Every touchable input, sorted; written out so a shrinking ALL_INPUTS would show. */
@@ -73,5 +73,70 @@ describe("appReducer", () => {
     expect([...state.touched]).toEqual(["net", "weeklyHours", "state"]);
     expect([...appReducer(state, { type: "touch", input: "state" }).touched]).toEqual(["net", "weeklyHours", "state"]);
     expect([...running.touched]).toEqual(["net", "weeklyHours"]);
+  });
+
+  describe("Änderungen zurücksetzen", () => {
+    /** In the settings, entered from the calculator with `own` as the Stand beim Betreten. */
+    const entered = () => appReducer(running, { type: "showView", view: "settings" });
+    const withoutMonday: SettingsDraft = { ...own, workdays: [2, 3, 4, 5] };
+
+    it("ohne Änderung gibt es nichts zurückzusetzen", () => {
+      expect(canRevert(entered())).toBe(false);
+      expect(canRevert(running)).toBe(false);
+    });
+
+    it("eine Änderung lässt sich zurücksetzen, der Entwurf ist danach der Stand beim Betreten", () => {
+      const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
+      expect(canRevert(edited)).toBe(true);
+      const reverted = appReducer(edited, { type: "revertDraft" });
+      expect(reverted.draft).toEqual(own);
+      expect(reverted.view).toBe("settings");
+      expect(canRevert(reverted)).toBe(false);
+      // The same edit again offers the revert again.
+      expect(canRevert(appReducer(reverted, { type: "editDraft", draft: withoutMonday }))).toBe(true);
+    });
+
+    it("wer von Hand zum alten Stand zurückkehrt, hat nichts zurückzusetzen, auch bei anderer Wochentag-Reihenfolge", () => {
+      const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
+      const back = appReducer(edited, { type: "editDraft", draft: { ...own, workdays: [2, 3, 4, 5, 1] } });
+      expect(canRevert(back)).toBe(false);
+    });
+
+    it("auch ungültige Gehaltsdaten lassen sich zurücksetzen", () => {
+      const broken = appReducer(entered(), { type: "editDraft", draft: { ...own, weeklyHours: "" } });
+      expect(canRevert(broken)).toBe(true);
+      expect(appReducer(broken, { type: "revertDraft" }).draft).toEqual(own);
+    });
+
+    it("nach Rechner und zurück ist der neue Stand der Ausgangspunkt", () => {
+      const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
+      const confirmed = appReducer(edited, { type: "showView", view: "calculator" });
+      expect(canRevert(confirmed)).toBe(false);
+      const again = appReducer(confirmed, { type: "showView", view: "settings" });
+      expect(canRevert(again)).toBe(false);
+      expect(appReducer(again, { type: "revertDraft" }).draft).toEqual(withoutMonday);
+    });
+
+    it("ein erneuter Tipp auf „Einstellungen“ verschiebt den Stand beim Betreten nicht", () => {
+      const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
+      const tappedAgain = appReducer(edited, { type: "showView", view: "settings" });
+      expect(appReducer(tappedAgain, { type: "revertDraft" }).draft).toEqual(own);
+    });
+
+    it("im Erststart gibt es nie etwas zurückzusetzen", () => {
+      const first: AppState = { ...running, view: "settings", firstStart: true };
+      const edited = appReducer(appReducer(first, { type: "showView", view: "settings" }), {
+        type: "editDraft",
+        draft: withoutMonday,
+      });
+      expect(canRevert(edited)).toBe(false);
+      expect(appReducer(edited, { type: "revertDraft" }).draft).toEqual(withoutMonday);
+    });
+
+    it("„Alle Daten löschen“ beginnt den Erststart ohne Stand beim Betreten", () => {
+      const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
+      const deleted = appReducer(edited, { type: "reset", preferences: { draft: defaultDraft, theme: "system" } });
+      expect(canRevert(appReducer(deleted, { type: "editDraft", draft: own }))).toBe(false);
+    });
   });
 });
