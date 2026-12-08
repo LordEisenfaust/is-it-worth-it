@@ -473,40 +473,92 @@ test.describe("Startskript", () => {
   });
 });
 
-test("Alle Daten löschen leert den Speicher vollständig und beginnt wieder mit dem Erststart", async ({ page }) => {
+const deleteButton = (page: Page) => page.getByRole("button", { name: t.privacy.deleteButton });
+const undoButton = (page: Page) => page.getByRole("button", { name: t.privacy.undoButton });
+
+test("Alle Daten löschen leert den Speicher sofort, ohne Browser-Dialog, und beginnt wieder mit dem Erststart", async ({
+  page,
+}) => {
   await openSettingsWithData(page);
   await page.getByLabel(t.theme.dark, { exact: true }).check();
   await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(1);
 
-  const messages: string[] = [];
-  page.once("dialog", (dialog) => {
-    messages.push(dialog.message());
-    void dialog.accept();
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
   });
-  await page.getByRole("button", { name: t.privacy.deleteButton }).click();
-  expect(messages).toEqual([t.privacy.deleteConfirm]);
+  await deleteButton(page).click();
 
+  // Empty right away, not only once the time for the undo is up.
+  await expect.poll(() => storageKeys(page)).toEqual([]);
   await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-  await expect.poll(() => storageKeys(page)).toEqual([]);
+  await expect(page.getByRole("status").filter({ hasText: t.privacy.deleted })).toBeVisible();
+  await expect(undoButton(page)).toBeVisible();
   // The button is gone with the data; the focus moves to the top of the empty form instead of getting lost.
-  await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toHaveCount(0);
+  await expect(deleteButton(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: t.theme.legend })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  expect(dialogs).toEqual([]);
 });
 
-test("Wer das Löschen abbricht, behält seine Daten", async ({ page }) => {
+test("Rückgängig stellt Gehaltsdaten und Darstellung wieder her und speichert sie", async ({ page }) => {
   await openSettingsWithData(page);
-  await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(0);
-  const before = await storageKeys(page);
+  await page.getByLabel(t.theme.dark, { exact: true }).check();
+  await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(1);
+  const before = (await storageKeys(page)).sort();
 
-  page.once("dialog", (dialog) => void dialog.dismiss());
-  await page.getByRole("button", { name: t.privacy.deleteButton }).click();
+  await deleteButton(page).click();
+  await expect.poll(() => storageKeys(page)).toEqual([]);
+  await undoButton(page).click();
 
   await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("3000");
-  expect(await storageKeys(page)).toEqual(before);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(undoButton(page)).toHaveCount(0);
+  await expect(deleteButton(page)).toBeFocused();
+  await expect.poll(async () => (await storageKeys(page)).sort()).toEqual(before);
   await page.reload();
   await expect(page.getByLabel(t.calculator.amountLabel)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test.describe("Frist für Rückgängig", () => {
+  test.beforeEach(async ({ page }) => {
+    // Fake timers, so the time for the undo can be fast-forwarded.
+    await page.clock.install({ time: NOW });
+    await page.reload();
+    await openSettingsWithData(page);
+  });
+
+  test("ohne Rückgängig ist nach Ablauf alles gelöscht und der Knopf weg", async ({ page }) => {
+    await deleteButton(page).click();
+    await expect(undoButton(page)).toBeVisible();
+    await page.clock.runFor(10_000);
+    await expect(undoButton(page)).toHaveCount(0);
+    await expect(page.getByText(t.privacy.deleted)).toHaveCount(0);
+    await expect(deleteButton(page)).toHaveCount(0);
+    expect(await storageKeys(page)).toEqual([]);
+    await page.reload();
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
+  });
+
+  test("die Frist pausiert, solange Rückgängig den Fokus hat", async ({ page }) => {
+    await deleteButton(page).click();
+    await undoButton(page).focus();
+    await page.clock.runFor(30_000);
+    await expect(undoButton(page)).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("3000");
+  });
+
+  test("wer nach dem Löschen etwas eingibt, macht das Löschen endgültig", async ({ page }) => {
+    await deleteButton(page).click();
+    await page.getByLabel(t.settings.netLabelMonthly).fill("2000");
+    await expect(undoButton(page)).toHaveCount(0);
+    await page.clock.runFor(10_000);
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("2000");
+  });
 });
 
 test("Der Rechner nennt seine Rechengrundlage und führt zu den Gehaltsdaten", async ({ page }) => {

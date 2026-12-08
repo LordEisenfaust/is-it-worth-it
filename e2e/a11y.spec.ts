@@ -80,11 +80,14 @@ for (const theme of themes) {
       await expectNoViolations(page);
     });
 
-    test("Einstellungen nach dem Erststart: Darstellung und Löschen", async ({ page }) => {
+    test("Einstellungen nach dem Erststart: Darstellung, Löschen und Rückgängig", async ({ page }) => {
       await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
       await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
       await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
       await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toBeVisible();
+      await expectNoViolations(page);
+      await page.getByRole("button", { name: t.privacy.deleteButton }).click();
+      await expect(page.getByRole("button", { name: t.privacy.undoButton })).toBeVisible();
       await expectNoViolations(page);
     });
 

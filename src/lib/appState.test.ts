@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appReducer, canRevert, initAppState, type AppState } from "./appState";
+import { appReducer, canRevert, canUndoReset, initAppState, type AppState } from "./appState";
 import { defaultDraft, type SettingsDraft } from "./settings";
 
 /** Every touchable input, sorted; written out so a shrinking ALL_INPUTS would show. */
@@ -137,6 +137,50 @@ describe("appReducer", () => {
       const edited = appReducer(entered(), { type: "editDraft", draft: withoutMonday });
       const deleted = appReducer(edited, { type: "reset", preferences: { draft: defaultDraft, theme: "system" } });
       expect(canRevert(appReducer(deleted, { type: "editDraft", draft: own }))).toBe(false);
+    });
+  });
+  describe("Löschen rückgängig", () => {
+    const fresh = { draft: defaultDraft, theme: "system" as const };
+    /** Deleted from the settings, with `own` as draft and Stand beim Betreten. */
+    const deleted = () =>
+      appReducer(appReducer(running, { type: "showView", view: "settings" }), { type: "reset", preferences: fresh });
+
+    it("ohne Löschen gibt es nichts rückgängig zu machen", () => {
+      expect(canUndoReset(running)).toBe(false);
+    });
+
+    it("Löschen legt den Löschstand an", () => {
+      expect(canUndoReset(deleted())).toBe(true);
+    });
+
+    it("Rückgängig stellt Entwurf, Darstellung und berührte Eingaben her und beendet den Erststart", () => {
+      const undone = appReducer(deleted(), { type: "undoReset" });
+      expect(undone.draft).toEqual(own);
+      expect(undone.theme).toBe("dark");
+      expect([...undone.touched]).toEqual(["net", "weeklyHours"]);
+      expect(undone.firstStart).toBe(false);
+      expect(undone.view).toBe("settings");
+      expect(canUndoReset(undone)).toBe(false);
+    });
+
+    it("nach Rückgängig lassen sich spätere Änderungen wieder zurücksetzen wie vor dem Löschen", () => {
+      const undone = appReducer(deleted(), { type: "undoReset" });
+      const edited = appReducer(undone, { type: "editDraft", draft: { ...own, net: "1" } });
+      expect(appReducer(edited, { type: "revertDraft" }).draft).toEqual(own);
+    });
+
+    it("Bearbeiten, Darstellung wählen, Ansichtswechsel und Verwerfen machen das Löschen endgültig", () => {
+      const ends = [
+        appReducer(deleted(), { type: "editDraft", draft: own }),
+        appReducer(deleted(), { type: "chooseTheme", theme: "light" }),
+        appReducer(deleted(), { type: "showView", view: "calculator" }),
+        appReducer(deleted(), { type: "showView", view: "settings" }),
+        appReducer(deleted(), { type: "dropUndo" }),
+      ];
+      for (const state of ends) {
+        expect(canUndoReset(state)).toBe(false);
+        expect(appReducer(state, { type: "undoReset" })).toBe(state);
+      }
     });
   });
 });
