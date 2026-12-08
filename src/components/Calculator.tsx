@@ -20,6 +20,7 @@ interface Props {
 export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
   const [amountText, setAmountText] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
+  const selectOnRelease = useRef(false);
   // 0 is the page load: no focus then, so a phone does not open its keyboard unasked.
   useEffect(() => {
     if (focusRequest > 0) amountRef.current?.focus();
@@ -64,6 +65,21 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
               placeholder={t.calculator.amountPlaceholder}
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
+              // The next price replaces the last one: whatever stands there is selected on focus. The tap that gave
+              // the focus would put the caret back when the finger lifts, so that one release selects again.
+              onFocus={(e) => {
+                e.currentTarget.select();
+                selectOnRelease.current = true;
+              }}
+              onPointerUp={(e) => {
+                if (!selectOnRelease.current) return;
+                selectOnRelease.current = false;
+                e.preventDefault();
+                e.currentTarget.select();
+              }}
+              // Keyboard users who came by Tab keep their caret wherever they click next.
+              onKeyDown={() => (selectOnRelease.current = false)}
+              onBlur={() => (selectOnRelease.current = false)}
               aria-describedby={result.kind === "hint" ? "calc-status" : undefined}
               aria-invalid={result.kind === "hint" && result.cause === "amount"}
             />
