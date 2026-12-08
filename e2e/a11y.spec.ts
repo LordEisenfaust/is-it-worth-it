@@ -20,11 +20,40 @@ async function expectNoViolations(page: Page) {
 // "System" in light and dark checks the media query, "Dunkel" checks the manual choice (data-theme). The switch
 // is not shown in the Erststart, so the manual choice is stored before the app starts.
 const themes = [
-  { name: "hell (System)", colorScheme: "light", pick: null },
-  { name: "dunkel (System)", colorScheme: "dark", pick: null },
-  { name: "dunkel (manuell)", colorScheme: "light", pick: "dark" },
-  { name: "hell (manuell)", colorScheme: "dark", pick: "light" },
+  { name: "hell (System)", colorScheme: "light", pick: null, dark: false },
+  { name: "dunkel (System)", colorScheme: "dark", pick: null, dark: true },
+  { name: "dunkel (manuell)", colorScheme: "light", pick: "dark", dark: true },
+  { name: "hell (manuell)", colorScheme: "dark", pick: "light", dark: false },
 ] as const;
+
+/** Relative luminance (WCAG) of a computed CSS color like "rgb(58, 68, 71)". */
+function luminance(color: string): number {
+  const [r, g, b] = (color.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((c) => {
+    const v = Number(c) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Fill, edge and text of the selected view tab, the checked segment and a checked weekday, plus the card behind them. */
+async function selectedStyles(page: Page) {
+  const read = (el: Element) => {
+    const s = getComputedStyle(el);
+    return { background: s.backgroundColor, border: s.borderTopColor, borderWidth: s.borderTopWidth, color: s.color };
+  };
+  const targets = [
+    page.locator('.view-tab[aria-current="page"]'),
+    page.locator(".segmented input:checked + span").first(),
+    page.locator(".day input:checked + span").first(),
+  ];
+  const card = await page.locator(".card").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  return { card, selected: await Promise.all(targets.map((l) => l.evaluate(read))) };
+}
 
 for (const theme of themes) {
   test.describe(`Barrierefreiheit, ${theme.name}`, () => {
@@ -56,6 +85,28 @@ for (const theme of themes) {
       await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
       await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
       await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test("Auswahl in Ansichtswechsel, Segmenten und Wochentagen", async ({ page }) => {
+      await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+      await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+      await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+      const { card, selected } = await selectedStyles(page);
+      for (const s of selected) {
+        if (theme.dark) {
+          // A dark fill set off by a strong light edge, so the verdict stays the brightest thing on screen.
+          expect(s.background).toBe("rgb(58, 68, 71)");
+          expect(s.borderWidth).toBe("2px");
+          expect(contrast(s.color, s.background)).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(s.border, card)).toBeGreaterThanOrEqual(3);
+        } else {
+          // Light theme unchanged: anthracite with white text.
+          expect(s.background).toBe("rgb(41, 49, 51)");
+          expect(s.color).toBe("rgb(255, 255, 255)");
+          expect(s.borderWidth).toBe("1px");
+        }
+      }
       await expectNoViolations(page);
     });
 

@@ -49,7 +49,7 @@ export function AppFooter({ showPrivacyNote, onShowPrivacy }: Props) {
             <GitHubIcon />
           </a>
         </p>
-        <p>
+        <p className="credit">
           {t.footer.creditPrefix} {quip}
         </p>
       </div>

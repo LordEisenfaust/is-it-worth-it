@@ -1,5 +1,5 @@
 /* Colors follow the personal brand design system ("Mein persönlicher Brand"): graphite surfaces,
-   orange only for the primary action, anthracite for selected states. */
+   orange only for the primary action, anthracite for selected states (in dark mode a dark fill with a light edge). */
 :root {
   color-scheme: light;
   --bg: #f4f4f2;
@@ -9,8 +9,10 @@
   --border: #7f878a;
   --text: #1f2527;
   --muted: #596265;
-  --brand: #293133;
-  --on-brand: #ffffff;
+  --selected: #293133;
+  --on-selected: #ffffff;
+  --selected-edge: #1f2527;
+  --selected-edge-width: 1px;
   --accent: #f26b1d;
   --accent-text: #1f2527;
   --accent-strong: #a3440b;
@@ -30,8 +32,10 @@
     --border: #6f787b;
     --text: #eef0ef;
     --muted: #a3abad;
-    --brand: #eef0ef;
-    --on-brand: #121516;
+    --selected: #3a4447;
+    --on-selected: #eef0ef;
+    --selected-edge: #eef0ef;
+    --selected-edge-width: 2px;
     --accent: #ff7a2e;
     --accent-text: #121516;
     --accent-strong: #ff9a5c;
@@ -51,8 +55,10 @@
   --border: #6f787b;
   --text: #eef0ef;
   --muted: #a3abad;
-  --brand: #eef0ef;
-  --on-brand: #121516;
+  --selected: #3a4447;
+  --on-selected: #eef0ef;
+  --selected-edge: #eef0ef;
+  --selected-edge-width: 2px;
   --accent: #ff7a2e;
   --accent-text: #121516;
   --accent-strong: #ff9a5c;
@@ -338,6 +344,8 @@ button.danger {
   height: 100%;
   margin: 0;
   cursor: pointer;
+  /* Above the raised selected span, so the invisible input still takes the tap. */
+  z-index: 1;
 }
 
 /* 2.75rem high: a thumb target, the same height as the view switch. */
@@ -363,10 +371,13 @@ button.danger {
   border-radius: 0 0.5rem 0.5rem 0;
 }
 
+/* Raised, so the neighbour's border does not cover its edge (2px in dark mode). */
 .segmented input:checked + span {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
+  position: relative;
+  background: var(--selected);
+  border-color: var(--selected-edge);
+  border-width: var(--selected-edge-width);
+  color: var(--on-selected);
 }
 
 .segmented input:focus-visible + span {
@@ -407,9 +418,10 @@ button.danger {
 }
 
 .day input:checked + span {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
+  background: var(--selected);
+  border-color: var(--selected-edge);
+  border-width: var(--selected-edge-width);
+  color: var(--on-selected);
 }
 
 .day input:focus-visible + span {
@@ -511,9 +523,11 @@ button.danger {
 }
 
 .view-nav .view-tab[aria-current="page"] {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
+  position: relative;
+  background: var(--selected);
+  border-color: var(--selected-edge);
+  border-width: var(--selected-edge-width);
+  color: var(--on-selected);
 }
 
 .view-nav .view-tab:focus-visible {
@@ -534,6 +548,11 @@ footer {
 
 .app-meta p {
   margin: 0 0 0.25rem;
+}
+
+/* The credit line with the quip is the last impression: Small, not Meta like the version line above. */
+.app-meta .credit {
+  font-size: 0.875rem;
 }
 
 /* An action inside running text (opens the settings): looks like a link, not like a button. */
