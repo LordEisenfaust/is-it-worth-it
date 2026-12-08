@@ -29,17 +29,14 @@ export function App() {
   return (
     <>
       <header className="app-header">
-        <div>
-          <h1>{t.app.title}</h1>
-          <p className="muted">{t.app.tagline}</p>
-        </div>
-        <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
+        <h1>{t.app.title}</h1>
+        <p className="muted">{t.app.tagline}</p>
       </header>
 
       <nav className="view-nav" aria-label={t.app.navLabel}>
         <button
           type="button"
-          className={view === "calculator" ? undefined : "secondary"}
+          className="view-tab"
           aria-current={view === "calculator" ? "page" : undefined}
           onClick={() => dispatch({ type: "showView", view: "calculator" })}
         >
@@ -47,7 +44,7 @@ export function App() {
         </button>
         <button
           type="button"
-          className={view === "settings" ? undefined : "secondary"}
+          className="view-tab"
           aria-current={view === "settings" ? "page" : undefined}
           onClick={() => dispatch({ type: "showView", view: "settings" })}
         >
@@ -69,6 +66,10 @@ export function App() {
               onChange={(edited) => dispatch({ type: "editDraft", draft: edited })}
               onTouch={(input) => dispatch({ type: "touch", input })}
             />
+            <section aria-labelledby="theme-title" className="card">
+              <h2 id="theme-title">{t.theme.legend}</h2>
+              <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
+            </section>
             <PrivacyPanel onDeleteAll={deleteEverything} />
           </div>
         )}

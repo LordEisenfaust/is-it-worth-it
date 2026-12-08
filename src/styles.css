@@ -30,8 +30,8 @@
     --border: #6f787b;
     --text: #eef0ef;
     --muted: #a3abad;
-    --brand: #343d40;
-    --on-brand: #eef0ef;
+    --brand: #eef0ef;
+    --on-brand: #121516;
     --accent: #ff7a2e;
     --accent-text: #121516;
     --accent-strong: #ff9a5c;
@@ -51,8 +51,8 @@
   --border: #6f787b;
   --text: #eef0ef;
   --muted: #a3abad;
-  --brand: #343d40;
-  --on-brand: #eef0ef;
+  --brand: #eef0ef;
+  --on-brand: #121516;
   --accent: #ff7a2e;
   --accent-text: #121516;
   --accent-strong: #ff9a5c;
@@ -118,13 +118,33 @@ p {
   display: none;
 }
 
+/* The header stays small: the verdict, not the app name, is the loudest text on screen. */
 .app-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 1rem;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.app-header p {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Only for screen readers (labels whose visible counterpart already exists). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .card {
@@ -133,6 +153,10 @@ p {
   border-radius: 0.75rem;
   padding: 1rem;
   margin-bottom: 1rem;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
 }
 
 .field {
@@ -212,24 +236,18 @@ button:disabled {
   cursor: not-allowed;
 }
 
-button.secondary {
-  background: transparent;
-  color: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
 button.danger {
   background: transparent;
   color: var(--danger);
   border-color: var(--danger);
 }
 
+/* The verdict is printed below a tear line, like the total on a receipt. It is the loudest element of the app:
+   the headline grows with the level, and so does the tear line (thicker, warmer). Text colours never change. */
 .result {
-  margin: 0 0 1rem;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
 }
 
 .result p:last-child {
@@ -237,25 +255,42 @@ button.danger {
 }
 
 .result-primary {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  margin-bottom: 0.5rem;
 }
 
-/* The verdict box gets a coloured edge that escalates with the amount (decorative only; text colours stay). */
-.result.level-1 {
-  border-left: 6px solid var(--border);
+.result-figures {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .result.level-2 {
-  border-left: 6px solid var(--warn);
+  border-top: 2px dashed var(--warn);
+}
+
+.result.level-2 .result-primary {
+  font-size: 1.625rem;
 }
 
 .result.level-3 {
-  border-left: 6px solid var(--accent);
+  border-top: 3px dashed var(--accent);
+}
+
+.result.level-3 .result-primary {
+  font-size: 1.875rem;
 }
 
 .result.level-4 {
-  border-left: 6px solid var(--danger);
+  border-top: 4px solid var(--danger);
+}
+
+.result.level-4 .result-primary {
+  font-size: 2.125rem;
+  letter-spacing: -0.02em;
 }
 
 /* Segmented radio group */
@@ -397,10 +432,42 @@ button.danger {
   font-size: 0.875rem;
 }
 
+/* The view switch is a selection, not an action: one joined block, the current view in anthracite
+   (like the other segmented controls), so orange stays free for real actions. */
 .view-nav {
   display: flex;
-  gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.view-nav .view-tab {
+  flex: 1;
+  min-height: 2.75rem;
+  border-radius: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+}
+
+.view-nav .view-tab + .view-tab {
+  margin-left: -1px;
+}
+
+.view-nav .view-tab:first-child {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.view-nav .view-tab:last-child {
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.view-nav .view-tab[aria-current="page"] {
+  background: var(--brand);
+  border-color: var(--text);
+  color: var(--on-brand);
+}
+
+.view-nav .view-tab:focus-visible {
+  position: relative;
 }
 
 footer {
