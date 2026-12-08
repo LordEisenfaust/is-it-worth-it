@@ -59,12 +59,12 @@ describe("evaluateAmount – Verdict", () => {
     expect(evaluateAmount("7,50", usable())).toEqual({
       kind: "verdict",
       level: 1,
-      headline: "45 Minuten. Gönn dir.",
+      headline: "45\u00a0Minuten. Gönn dir.",
       comment: "So schnell verdient, so schnell ausgegeben.",
       greyLine: null,
     });
     // 0,17 € ≈ 1 Minute, 0,01 € ≈ 4 Sekunden.
-    expect(verdict("0,17").headline).toBe("1 Minute. Gönn dir.");
+    expect(verdict("0,17").headline).toBe("1\u00a0Minute. Gönn dir.");
     expect(verdict("0,01").headline).toBe("Nicht mal eine Minute. Gönn dir.");
   });
 
@@ -72,31 +72,31 @@ describe("evaluateAmount – Verdict", () => {
     expect(verdict("59")).toEqual({
       kind: "verdict",
       level: 2,
-      headline: "5 Stunden und 54 Minuten Arbeit.",
+      headline: "5\u00a0Stunden und 54\u00a0Minuten Arbeit.",
       comment: "Ein Großteil deines Arbeitstags. Brauchst du das wirklich?",
       greyLine: null,
     });
     expect(verdict("20").comment).toBe("Ein ordentliches Stück deines Arbeitstags. Brauchst du das wirklich?");
-    expect(verdict("10").headline).toBe("1 Stunde Arbeit.");
+    expect(verdict("10").headline).toBe("1\u00a0Stunde Arbeit.");
   });
 
   it("Stufe 2: der Kommentar richtet sich nach den Stunden der Überschrift", () => {
-    // 39,99 € = 3,999 h, gezeigt als "4 Stunden" – die Hälfte eines 8-Stunden-Tags.
-    expect(verdict("39,99").headline).toBe("4 Stunden Arbeit.");
+    // 39,99 € = 3,999 h, gezeigt als "4\u00a0Stunden" – die Hälfte eines 8-Stunden-Tags.
+    expect(verdict("39,99").headline).toBe("4\u00a0Stunden Arbeit.");
     expect(verdict("39,99").comment).toBe(verdict("40").comment);
     expect(verdict("40").comment).toBe(t.verdict.level2CommentLarge);
     expect(verdict("39,90").comment).toBe(t.verdict.level2CommentSmall);
   });
 
   it("Grenze Stufe 2/3 liegt bei einem gerundeten Arbeitstag", () => {
-    expect(verdict("79,90")).toMatchObject({ level: 2, headline: "7 Stunden und 59 Minuten Arbeit." });
-    expect(verdict("79,99")).toMatchObject({ level: 3, headline: "1 Arbeitstag Schufterei." });
+    expect(verdict("79,90")).toMatchObject({ level: 2, headline: "7\u00a0Stunden und 59\u00a0Minuten Arbeit." });
+    expect(verdict("79,99")).toMatchObject({ level: 3, headline: "1\u00a0Arbeitstag Schufterei." });
   });
 
   it("Grenze Stufe 3/4 liegt bei einer gerundeten Arbeitswoche", () => {
-    expect(verdict("391")).toMatchObject({ level: 3, headline: "4 Arbeitstage und 7 Stunden Schufterei." });
+    expect(verdict("391")).toMatchObject({ level: 3, headline: "4\u00a0Arbeitstage und 7\u00a0Stunden Schufterei." });
     // 39,6 h = 4 Arbeitstage und 7,6 Stunden, gerundet 5 Arbeitstage – also schon eine Woche.
-    expect(verdict("396")).toMatchObject({ level: 4, headline: "5 Arbeitstage. Ernsthaft?" });
+    expect(verdict("396")).toMatchObject({ level: 4, headline: "5\u00a0Arbeitstage. Ernsthaft?" });
   });
 
   it("die Stufe sinkt nie, wenn der Betrag steigt", () => {
@@ -115,31 +115,31 @@ describe("evaluateAmount – Verdict", () => {
     expect(verdict("297")).toEqual({
       kind: "verdict",
       level: 3,
-      headline: "3 Arbeitstage und 6 Stunden Schufterei.",
+      headline: "3\u00a0Arbeitstage und 6\u00a0Stunden Schufterei.",
       comment: "Schlaf lieber noch eine Nacht drüber.",
-      greyLine: "297,00 € · ≈ 29 Stunden und 42 Minuten",
+      greyLine: "297,00 € · ≈\u00a029\u00a0Stunden und 42\u00a0Minuten",
     });
-    expect(verdict("80").headline).toBe("1 Arbeitstag Schufterei.");
+    expect(verdict("80").headline).toBe("1\u00a0Arbeitstag Schufterei.");
   });
 
   it("Stufe 4: ab einer Arbeitswoche mit Wochen und Tagen", () => {
     expect(verdict("992")).toEqual({
       kind: "verdict",
       level: 4,
-      headline: "12 Arbeitstage und 3 Stunden. Ernsthaft?",
-      comment: "2 Arbeitswochen und 2 Arbeitstage deines Lebens. Das muss es dir wert sein.",
-      greyLine: "992,00 € · ≈ 99 Stunden und 12 Minuten",
+      headline: "12\u00a0Arbeitstage und 3\u00a0Stunden. Ernsthaft?",
+      comment: "2\u00a0Arbeitswochen und 2\u00a0Arbeitstage deines Lebens. Das muss es dir wert sein.",
+      greyLine: "992,00 € · ≈\u00a099\u00a0Stunden und 12\u00a0Minuten",
     });
-    expect(verdict("400").comment).toBe("1 Arbeitswoche deines Lebens. Das muss es dir wert sein.");
+    expect(verdict("400").comment).toBe("1\u00a0Arbeitswoche deines Lebens. Das muss es dir wert sein.");
   });
 
   it("Stufe 4: Wochenzeile widerspricht der Überschrift nicht", () => {
-    // 84,9 h = 10 Arbeitstage und 5 Stunden; früher stand darunter "2 Arbeitswochen und 1 Arbeitstag" (aufgerundet).
-    expect(verdict("849").headline).toBe("10 Arbeitstage und 5 Stunden. Ernsthaft?");
-    expect(verdict("849").comment).toBe("2 Arbeitswochen deines Lebens. Das muss es dir wert sein.");
+    // 84,9 h = 10 Arbeitstage und 5 Stunden; früher stand darunter "2\u00a0Arbeitswochen und 1\u00a0Arbeitstag" (aufgerundet).
+    expect(verdict("849").headline).toBe("10\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?");
+    expect(verdict("849").comment).toBe("2\u00a0Arbeitswochen deines Lebens. Das muss es dir wert sein.");
     // Bei einer 4-Tage-Woche zählen 9 ganze Tage als 2 Arbeitswochen und 1 Arbeitstag (die 0,6 Arbeitstage werden nicht mitgerundet).
-    expect(verdict("768", 4).headline).toBe("9 Arbeitstage und 5 Stunden. Ernsthaft?");
-    expect(verdict("768", 4).comment).toBe("2 Arbeitswochen und 1 Arbeitstag deines Lebens. Das muss es dir wert sein.");
+    expect(verdict("768", 4).headline).toBe("9\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?");
+    expect(verdict("768", 4).comment).toBe("2\u00a0Arbeitswochen und 1\u00a0Arbeitstag deines Lebens. Das muss es dir wert sein.");
   });
 
   it("richtet die Wochengrenze nach den gewählten Arbeitstagen", () => {
@@ -161,9 +161,9 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
     expect(evaluateAmount("600", nrw)).toEqual({
       kind: "verdict",
       level: 3,
-      headline: "4 Arbeitstage und 4 Stunden Schufterei.",
+      headline: "4\u00a0Arbeitstage und 4\u00a0Stunden Schufterei.",
       comment: t.verdict.level3Comment,
-      greyLine: "600,00 € · ≈ 35 Stunden und 41 Minuten",
+      greyLine: "600,00 € · ≈\u00a035\u00a0Stunden und 41\u00a0Minuten",
     });
   });
 
@@ -171,8 +171,8 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
     // 2.500 € = 148,67 h = 18 Arbeitstage und 4,67 h ≈ 5 Stunden; 18 Arbeitstage = 3 Arbeitswochen und 3 Arbeitstage.
     expect(evaluateAmount("2.500", nrw)).toMatchObject({
       level: 4,
-      headline: "18 Arbeitstage und 5 Stunden. Ernsthaft?",
-      comment: t.verdict.level4Comment("3 Arbeitswochen und 3 Arbeitstage"),
+      headline: "18\u00a0Arbeitstage und 5\u00a0Stunden. Ernsthaft?",
+      comment: t.verdict.level4Comment("3\u00a0Arbeitswochen und 3\u00a0Arbeitstage"),
     });
   });
 });

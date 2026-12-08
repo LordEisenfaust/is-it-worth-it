@@ -29,9 +29,10 @@ export function formatHoursPerDay(hours: number): string {
   return twoDecimals.format(hours);
 }
 
+/** Number and unit with a no-break space, so a line never ends on the bare number ("4 / Stunden"). */
 function count(value: number, singular: string, plural: string): string {
   const text = number.format(value);
-  return `${text} ${text === "1" ? singular : plural}`;
+  return `${text}\u00a0${text === "1" ? singular : plural}`;
 }
 
 /** "6 Arbeitstage und 1 Stunde"; the smaller unit is left out when it is zero. */

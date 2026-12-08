@@ -66,7 +66,7 @@ export const de = {
     level4Headline: (time: string) => `${time}. Ernsthaft?`,
     level4Comment: (weeks: string) => `${weeks} deines Lebens. Das muss es dir wert sein.`,
     /** Muted line from Stufe 3 on: the Betrag and the exact working time. */
-    greyLine: (amount: string, time: string) => `${amount} · ≈ ${time}`,
+    greyLine: (amount: string, time: string) => `${amount} · ≈\u00a0${time}`,
   },
 
   /**

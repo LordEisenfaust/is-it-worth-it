@@ -101,6 +101,8 @@ h3 {
 
 p {
   margin: 0 0 0.5rem;
+  /* No single word alone on the last line of a paragraph. */
+  text-wrap: pretty;
 }
 
 .muted {
@@ -168,6 +170,11 @@ legend {
   display: block;
   font-weight: 600;
   margin-bottom: 0.25rem;
+}
+
+/* Browsers indent a legend by 2px; flush with the labels instead. */
+legend {
+  padding: 0;
 }
 
 fieldset {
