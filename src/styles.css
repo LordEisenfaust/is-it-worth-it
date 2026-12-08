@@ -1,5 +1,5 @@
 /* Colors follow the personal brand design system ("Mein persönlicher Brand"): graphite surfaces,
-   orange only for the primary action, anthracite for selected states. */
+   orange only for the primary action, anthracite for selected states (in dark mode a dark fill with a light edge). */
 :root {
   color-scheme: light;
   --bg: #f4f4f2;
@@ -9,8 +9,10 @@
   --border: #7f878a;
   --text: #1f2527;
   --muted: #596265;
-  --brand: #293133;
-  --on-brand: #ffffff;
+  --selected: #293133;
+  --on-selected: #ffffff;
+  --selected-edge: #1f2527;
+  --selected-edge-width: 1px;
   --accent: #f26b1d;
   --accent-text: #1f2527;
   --accent-strong: #a3440b;
@@ -30,8 +32,10 @@
     --border: #6f787b;
     --text: #eef0ef;
     --muted: #a3abad;
-    --brand: #eef0ef;
-    --on-brand: #121516;
+    --selected: #3a4447;
+    --on-selected: #eef0ef;
+    --selected-edge: #eef0ef;
+    --selected-edge-width: 2px;
     --accent: #ff7a2e;
     --accent-text: #121516;
     --accent-strong: #ff9a5c;
@@ -51,8 +55,10 @@
   --border: #6f787b;
   --text: #eef0ef;
   --muted: #a3abad;
-  --brand: #eef0ef;
-  --on-brand: #121516;
+  --selected: #3a4447;
+  --on-selected: #eef0ef;
+  --selected-edge: #eef0ef;
+  --selected-edge-width: 2px;
   --accent: #ff7a2e;
   --accent-text: #121516;
   --accent-strong: #ff9a5c;
@@ -249,6 +255,19 @@ button.danger {
   border-color: var(--danger);
 }
 
+/* "Alles gelöscht." with "Rückgängig", in place of the delete button for a moment. The status stays rendered
+   (empty) so screen readers announce it; empty, the line takes no room. */
+.undo-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.undo-line p {
+  margin: 0;
+}
+
 /* The verdict is printed below a tear line, like the total on a receipt. It is the loudest element of the app:
    the headline grows with the level, and so does the tear line (thicker, warmer). Text colours never change. */
 /* 1.5rem below the amount field (collapsing with its 1rem margin): the field keeps its focus ring while typing, and the ring (3px + 2px gap)
@@ -338,6 +357,8 @@ button.danger {
   height: 100%;
   margin: 0;
   cursor: pointer;
+  /* Above the raised selected span, so the invisible input still takes the tap. */
+  z-index: 1;
 }
 
 /* 2.75rem high: a thumb target, the same height as the view switch. */
@@ -363,10 +384,9 @@ button.danger {
   border-radius: 0 0.5rem 0.5rem 0;
 }
 
+/* Raised, so the neighbour's border does not cover its edge (2px in dark mode). */
 .segmented input:checked + span {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
+  position: relative;
 }
 
 .segmented input:focus-visible + span {
@@ -404,12 +424,6 @@ button.danger {
   text-align: center;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-}
-
-.day input:checked + span {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
 }
 
 .day input:focus-visible + span {
@@ -450,23 +464,72 @@ button.danger {
   color: var(--muted);
 }
 
+/* "Schon gespeichert. Änderungen zurücksetzen" and the status after it: a quiet line, Small in faded ink. */
+.revert-line {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.revert-line:empty {
+  margin: 0;
+}
+
 .summary {
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
 
-.summary dl {
+/* "So wird gerechnet" is set like a receipt: term left, value right, a dotted leader in between. The leader is
+   an empty pseudo-element (a border, no characters), so screen readers still hear only term and value. It sits
+   on the last line of a wrapped term, next to the value. */
+.receipt {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem;
   margin: 0 0 0.75rem;
 }
 
-.summary dd {
+.receipt > div {
+  display: flex;
+  align-items: last baseline;
+  gap: 0.25rem;
+}
+
+.receipt > div::after {
+  content: "";
+  order: 1;
+  flex: 1 0 0.75rem;
+  border-bottom: 2px dotted var(--border);
+}
+
+.receipt dt {
+  min-width: 0;
+}
+
+.receipt dd {
+  order: 2;
   margin: 0;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: right;
+  white-space: nowrap;
+}
+
+/* The one real total of the app, below a full line in the style of the tear line (without escalation colour). */
+.receipt .receipt-total {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border);
+}
+
+.receipt .receipt-total dt {
+  font-weight: 600;
+}
+
+/* Only the amount grows, so "Netto-Stundenlohn" still fits next to it at 320px. */
+.receipt .receipt-total dd {
+  font-size: 1.125rem;
 }
 
 .summary ul {
@@ -511,9 +574,17 @@ button.danger {
 }
 
 .view-nav .view-tab[aria-current="page"] {
-  background: var(--brand);
-  border-color: var(--text);
-  color: var(--on-brand);
+  position: relative;
+}
+
+/* The selected state, the same for segmented controls, weekday chips and the current view. */
+.segmented input:checked + span,
+.day input:checked + span,
+.view-nav .view-tab[aria-current="page"] {
+  background: var(--selected);
+  border-color: var(--selected-edge);
+  border-width: var(--selected-edge-width);
+  color: var(--on-selected);
 }
 
 .view-nav .view-tab:focus-visible {
@@ -534,6 +605,11 @@ footer {
 
 .app-meta p {
   margin: 0 0 0.25rem;
+}
+
+/* The credit line with the quip is the last impression: Small, not Meta like the version line above. */
+.app-meta .credit {
+  font-size: 0.875rem;
 }
 
 /* An action inside running text (opens the settings): looks like a link, not like a button. */

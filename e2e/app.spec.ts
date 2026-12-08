@@ -356,11 +356,93 @@ test("Feiertagsliste zeigt NRW 2026 mit freien Tagen", async ({ page }) => {
   await expect(offDays.first()).toContainText(t.holidays.unityDay);
 });
 
+test("So wird gerechnet ist ein Kassenbon: Wert rechts, Stundenlohn als Summe", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  const list = summary(page).locator("dl");
+
+  // Screen readers still get a plain list of term and value, nothing in between.
+  const rows = [
+    [t.settings.annualNet, "36.000,00\u00a0€"],
+    [t.settings.workingDaysPerYear, "223"],
+    [t.settings.hoursPerDay, "8"],
+    [t.settings.hourlyWage, "20,18\u00a0€"],
+  ];
+  await expect(list.getByRole("term")).toHaveText(rows.map(([term]) => term));
+  await expect(list.getByRole("definition")).toHaveText(rows.map(([, value]) => value));
+
+  // Every value ends at the right edge of the receipt, on the line its (possibly wrapped) term ends on.
+  const listBox = (await list.boundingBox())!;
+  for (const [term] of rows) {
+    const termBox = (await list.getByRole("term").filter({ hasText: term }).boundingBox())!;
+    const valueBox = (await list.getByRole("definition").nth(rows.findIndex(([x]) => x === term)).boundingBox())!;
+    expect(Math.abs(valueBox.x + valueBox.width - (listBox.x + listBox.width))).toBeLessThan(1);
+    expect(valueBox.x).toBeGreaterThan(termBox.x + termBox.width);
+    expect(Math.abs(valueBox.y + valueBox.height - (termBox.y + termBox.height))).toBeLessThan(4);
+  }
+
+  const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+
+  // The net hourly wage is the total: set larger than the other values.
+  const values = list.getByRole("definition");
+  expect(await values.last().evaluate(fontSize)).toBeGreaterThan(await values.first().evaluate(fontSize));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});
+
 /** Past the Erststart into the settings, where the Darstellung and the delete button are. */
 async function openSettingsWithData(page: Page) {
   await setUpSalary(page);
   await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
 }
+
+const revertLink = (page: Page) => page.getByRole("button", { name: t.settings.revertLink });
+
+test("Änderungen zurücksetzen: der Stand beim Betreten kommt zurück, auch gespeichert", async ({ page }) => {
+  await openSettingsWithData(page);
+  const monday = page.getByLabel(weekday(1), { exact: true });
+  // Just looking changes nothing, so there is nothing to revert.
+  await expect(revertLink(page)).toHaveCount(0);
+
+  await monday.uncheck();
+  await expect(page.getByText(t.settings.revertSaved)).toBeVisible();
+  await revertLink(page).click();
+
+  await expect(monday).toBeChecked();
+  await expect(revertLink(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: t.settings.reverted })).toBeAttached();
+  await page.reload();
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(monday).toBeChecked();
+});
+
+test("Änderungen zurücksetzen hilft auch aus ungültigen Gehaltsdaten heraus", async ({ page }) => {
+  await openSettingsWithData(page);
+  const weekly = page.getByLabel(t.settings.weeklyHoursLabel);
+  await weekly.fill("");
+  await weekly.blur();
+  await expect(page.getByText(t.settings.pending(t.settings.fieldNames.weeklyHours))).toBeVisible();
+  await revertLink(page).click();
+  await expect(weekly).toHaveValue("40");
+  await expect(summary(page)).toBeVisible();
+});
+
+test("Nach Rechner und zurück ist der neue Stand der Ausgangspunkt", async ({ page }) => {
+  await openSettingsWithData(page);
+  await page.getByLabel(weekday(1), { exact: true }).uncheck();
+  await expect(revertLink(page)).toBeVisible();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await expect(revertLink(page)).toHaveCount(0);
+  await expect(page.getByLabel(weekday(1), { exact: true })).not.toBeChecked();
+});
+
+test("Im Erststart gibt es nichts zurückzusetzen", async ({ page }) => {
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await page.getByLabel(weekday(1), { exact: true }).uncheck();
+  await expect(summary(page)).toBeVisible();
+  await expect(revertLink(page)).toHaveCount(0);
+});
 
 test("Darstellung lässt sich umschalten und wird gemerkt", async ({ page }) => {
   await openSettingsWithData(page);
@@ -391,40 +473,115 @@ test.describe("Startskript", () => {
   });
 });
 
-test("Alle Daten löschen leert den Speicher vollständig und beginnt wieder mit dem Erststart", async ({ page }) => {
+const deleteButton = (page: Page) => page.getByRole("button", { name: t.privacy.deleteButton });
+const undoButton = (page: Page) => page.getByRole("button", { name: t.privacy.undoButton });
+
+test("Alle Daten löschen leert den Speicher sofort, ohne Browser-Dialog, und beginnt wieder mit dem Erststart", async ({
+  page,
+}) => {
   await openSettingsWithData(page);
   await page.getByLabel(t.theme.dark, { exact: true }).check();
   await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(1);
 
-  const messages: string[] = [];
-  page.once("dialog", (dialog) => {
-    messages.push(dialog.message());
-    void dialog.accept();
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
   });
-  await page.getByRole("button", { name: t.privacy.deleteButton }).click();
-  expect(messages).toEqual([t.privacy.deleteConfirm]);
+  await deleteButton(page).click();
 
+  // Empty right away, not only once the time for the undo is up.
+  await expect.poll(() => storageKeys(page)).toEqual([]);
   await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-  await expect.poll(() => storageKeys(page)).toEqual([]);
-  // The button is gone with the data; the focus moves to the top of the empty form instead of getting lost.
-  await expect(page.getByRole("button", { name: t.privacy.deleteButton })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: t.privacy.deleted })).toBeVisible();
+  await expect(undoButton(page)).toBeVisible();
+  // The button is gone with the data; the focus moves to "Rückgängig", which takes its place.
+  await expect(deleteButton(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: t.theme.legend })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  await expect(undoButton(page)).toBeFocused();
+  expect(dialogs).toEqual([]);
 });
 
-test("Wer das Löschen abbricht, behält seine Daten", async ({ page }) => {
+test("Rückgängig stellt Gehaltsdaten und Darstellung wieder her und speichert sie", async ({ page }) => {
   await openSettingsWithData(page);
-  await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(0);
-  const before = await storageKeys(page);
+  await page.getByLabel(t.theme.dark, { exact: true }).check();
+  await expect.poll(async () => (await storageKeys(page)).length).toBeGreaterThan(1);
+  const before = (await storageKeys(page)).sort();
 
-  page.once("dialog", (dialog) => void dialog.dismiss());
-  await page.getByRole("button", { name: t.privacy.deleteButton }).click();
+  await deleteButton(page).click();
+  await expect.poll(() => storageKeys(page)).toEqual([]);
+  await undoButton(page).click();
 
   await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("3000");
-  expect(await storageKeys(page)).toEqual(before);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(undoButton(page)).toHaveCount(0);
+  await expect(deleteButton(page)).toBeFocused();
+  await expect.poll(async () => (await storageKeys(page)).sort()).toEqual(before);
   await page.reload();
   await expect(page.getByLabel(t.calculator.amountLabel)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test.describe("Frist für Rückgängig", () => {
+  test.beforeEach(async ({ page }) => {
+    // Fake timers, so the time for the undo can be fast-forwarded.
+    await page.clock.install({ time: NOW });
+    await page.reload();
+    await openSettingsWithData(page);
+  });
+
+  test("ohne Rückgängig ist nach Ablauf alles gelöscht und der Knopf weg, auch wenn er per Maus den Fokus hat", async ({
+    page,
+  }) => {
+    await deleteButton(page).click();
+    await expect(undoButton(page)).toBeFocused();
+    await page.clock.runFor(10_000);
+    await expect(undoButton(page)).toHaveCount(0);
+    // The focus does not fall back to the page, but goes to the top of the empty form.
+    await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+    await expect(page.getByText(t.privacy.deleted)).toHaveCount(0);
+    await expect(deleteButton(page)).toHaveCount(0);
+    expect(await storageKeys(page)).toEqual([]);
+    await page.reload();
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("");
+  });
+
+  test("wer per Tastatur löscht, landet auf Rückgängig, und die Frist pausiert, solange es den Fokus hat", async ({
+    page,
+  }) => {
+    await deleteButton(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(undoButton(page)).toBeFocused();
+    await page.clock.runFor(30_000);
+    await expect(undoButton(page)).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("3000");
+    await expect(deleteButton(page)).toBeFocused();
+  });
+
+  test("ohne Fokus läuft die Frist auch nach dem Löschen per Tastatur ab", async ({ page }) => {
+    await deleteButton(page).focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Shift+Tab");
+    await expect(undoButton(page)).not.toBeFocused();
+    await page.clock.runFor(10_000);
+    await expect(undoButton(page)).toHaveCount(0);
+  });
+
+  test("ein erneuter Tipp auf „Einstellungen“ lässt Rückgängig stehen", async ({ page }) => {
+    await deleteButton(page).click();
+    await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+    await expect(undoButton(page)).toBeVisible();
+  });
+
+  test("wer nach dem Löschen etwas eingibt, macht das Löschen endgültig", async ({ page }) => {
+    await deleteButton(page).click();
+    await page.getByLabel(t.settings.netLabelMonthly).fill("2000");
+    await expect(undoButton(page)).toHaveCount(0);
+    await page.clock.runFor(10_000);
+    await expect(page.getByLabel(t.settings.netLabelMonthly)).toHaveValue("2000");
+  });
 });
 
 test("Der Rechner nennt seine Rechengrundlage und führt zu den Gehaltsdaten", async ({ page }) => {

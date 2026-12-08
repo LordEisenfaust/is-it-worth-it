@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { Calculator } from "./components/Calculator";
-import { PrivacyPanel } from "./components/PrivacyPanel";
+import { DELETE_BUTTON_ID, PrivacyPanel, UNDO_BUTTON_ID } from "./components/PrivacyPanel";
 import { FIELD_INPUT_IDS, SettingsForm } from "./components/SettingsForm";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { t } from "./i18n";
-import { appReducer, initAppState } from "./lib/appState";
+import { appReducer, canRevert, canUndoDelete, initAppState, type View } from "./lib/appState";
 import { loadPreferences, resetPreferences, savePreferences } from "./lib/preferences";
 import { evaluateSettings, visibleErrors } from "./lib/settings";
 import { applyTheme } from "./lib/theme";
@@ -23,10 +23,12 @@ export function App() {
   const outcome = useMemo(() => evaluateSettings(draft, year), [draft, year]);
   const errors = useMemo(() => visibleErrors(outcome, touched), [outcome, touched]);
 
+  const showView = (next: View) => dispatch({ type: "showView", view: next });
+
   // Counts the switches to the calculator, so the Rechner can focus its amount field after each one.
   const [calculatorFocus, setCalculatorFocus] = useState(0);
   const showCalculator = () => {
-    dispatch({ type: "showView", view: "calculator" });
+    showView("calculator");
     setCalculatorFocus((n) => n + 1);
   };
 
@@ -39,14 +41,27 @@ export function App() {
   }, [focusTarget]);
   // A heading, or the input of a field that keeps the Gehaltsdaten from being usable.
   const showSettings = (target: string) => {
-    dispatch({ type: "showView", view: "settings" });
+    showView("settings");
     setFocusTarget(target);
   };
 
-  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand. The delete button
-  // disappears with the data (Erststart again), so the focus moves to the top of the now empty form.
+  // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand, which keeps the
+  // Löschstand in memory for "Rückgängig". The delete button disappears with the data (Erststart again); the
+  // focus moves to "Rückgängig" in its place, so keyboard users reach it within its time.
   const deleteEverything = () => {
-    dispatch({ type: "reset", preferences: resetPreferences() });
+    dispatch({ type: "deleteAll", preferences: resetPreferences() });
+    setFocusTarget(UNDO_BUTTON_ID);
+  };
+
+  // Gehaltsdaten and Darstellung come back (and are saved again); the user carries on at the delete button.
+  const undoDelete = () => {
+    dispatch({ type: "undoDelete" });
+    setFocusTarget(DELETE_BUTTON_ID);
+  };
+
+  // The draft is back to the Stand beim Betreten (and saved as always); the focus goes to the top of the form.
+  const revertDraft = () => {
+    dispatch({ type: "revertDraft" });
     setFocusTarget("settings-title");
   };
 
@@ -70,7 +85,7 @@ export function App() {
           type="button"
           className="view-tab"
           aria-current={view === "settings" ? "page" : undefined}
-          onClick={() => dispatch({ type: "showView", view: "settings" })}
+          onClick={() => showView("settings")}
         >
           {t.app.navSettings}
         </button>
@@ -95,6 +110,7 @@ export function App() {
               onTouch={(input) => dispatch({ type: "touch", input })}
               onShowCalculator={showCalculator}
               firstStart={firstStart}
+              revert={{ possible: canRevert(state), done: state.reverted, onRevert: revertDraft }}
             />
             {/* Erststart: only what leads to the first verdict, plus the promise that the salary stays here. */}
             {!firstStart && (
@@ -103,7 +119,14 @@ export function App() {
                 <ThemeToggle value={theme} onChange={(choice) => dispatch({ type: "chooseTheme", theme: choice })} />
               </section>
             )}
-            <PrivacyPanel onDeleteAll={deleteEverything} canDelete={!firstStart} />
+            <PrivacyPanel
+              onDeleteAll={deleteEverything}
+              canDelete={!firstStart}
+              canUndo={canUndoDelete(state)}
+              onUndo={undoDelete}
+              onUndoExpired={() => dispatch({ type: "expireUndo" })}
+              onUndoFocusLost={() => document.getElementById("settings-title")?.focus()}
+            />
           </div>
         )}
       </main>

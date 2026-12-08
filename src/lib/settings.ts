@@ -78,8 +78,13 @@ export function firstInvalidField(errors: FieldErrors): SettingsField {
 
 /** Whether the draft holds the defaults, ignoring the order in which workdays were ticked. */
 export function isDefaultDraft(draft: SettingsDraft): boolean {
-  const normalize = (d: SettingsDraft) => JSON.stringify({ ...d, workdays: [...d.workdays].sort((a, b) => a - b) });
-  return normalize(draft) === normalize(defaultDraft);
+  return sameDraft(draft, defaultDraft);
+}
+
+/** Whether two drafts hold the same Gehaltsdaten; the order of the workdays does not matter. */
+export function sameDraft(a: SettingsDraft, b: SettingsDraft): boolean {
+  const normalize = (d: SettingsDraft) => JSON.stringify({ ...d, workdays: [...d.workdays].sort((x, y) => x - y) });
+  return normalize(a) === normalize(b);
 }
 
 /** A fresh copy of the defaults, safe to hand to state without sharing the workdays array. */

@@ -35,6 +35,16 @@ interface Props {
   onShowCalculator: () => void;
   /** Erststart: the way on to the calculator also sits right below the net salary, the one field without a default. */
   firstStart: boolean;
+  revert: Revert;
+}
+
+/** "Änderungen zurücksetzen" below the form. */
+interface Revert {
+  /** The draft differs from the Stand beim Betreten: shows "schon gespeichert" and the way back. */
+  possible: boolean;
+  /** Just reverted: the status line says so until the next change. */
+  done: boolean;
+  onRevert: () => void;
 }
 
 export function SettingsForm({
@@ -45,6 +55,7 @@ export function SettingsForm({
   onTouch,
   onShowCalculator,
   firstStart,
+  revert,
 }: Props) {
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
@@ -210,15 +221,24 @@ export function SettingsForm({
       {info && (
         <div className="summary" aria-live="polite">
           <h3>{t.settings.summaryTitle(info.year)}</h3>
-          <dl>
-            <dt>{t.settings.annualNet}</dt>
-            <dd>{formatEuro(info.annualNet)}</dd>
-            <dt>{t.settings.workingDaysPerYear}</dt>
-            <dd>{info.workingDaysPerYear}</dd>
-            <dt>{t.settings.hoursPerDay}</dt>
-            <dd>{formatHoursPerDay(info.hoursPerDay)}</dd>
-            <dt>{t.settings.hourlyWage}</dt>
-            <dd>{formatEuro(info.hourlyWage)}</dd>
+          {/* Set like a receipt: one row per pair, the dotted leader is drawn by CSS, the net hourly wage is the total. */}
+          <dl className="receipt">
+            <div>
+              <dt>{t.settings.annualNet}</dt>
+              <dd>{formatEuro(info.annualNet)}</dd>
+            </div>
+            <div>
+              <dt>{t.settings.workingDaysPerYear}</dt>
+              <dd>{info.workingDaysPerYear}</dd>
+            </div>
+            <div>
+              <dt>{t.settings.hoursPerDay}</dt>
+              <dd>{formatHoursPerDay(info.hoursPerDay)}</dd>
+            </div>
+            <div className="receipt-total">
+              <dt>{t.settings.hourlyWage}</dt>
+              <dd>{formatEuro(info.hourlyWage)}</dd>
+            </div>
           </dl>
           <details>
             <summary>{t.settings.holidaysSummary(info.allHolidays.length, info.holidaysOnWorkdays.length)}</summary>
@@ -233,16 +253,28 @@ export function SettingsForm({
           </details>
         </div>
       )}
-      {info ? (
-        <button type="button" className="to-calculator" onClick={onShowCalculator}>
-          {t.settings.toCalculator}
-        </button>
-      ) : (
+      {!info &&
         // Says why summary and button are missing. Not in the Erststart, which has its own line below the net salary.
         !firstStart &&
         !outcome.ok && (
           <p className="pending">{t.settings.pending(t.settings.fieldNames[firstInvalidField(outcome.errors)])}</p>
-        )
+        )}
+      {revert.possible && (
+        <p className="revert-line">
+          {t.settings.revertSaved}{" "}
+          <button type="button" className="text-link" onClick={revert.onRevert}>
+            {t.settings.revertLink}
+          </button>
+        </p>
+      )}
+      {/* Always rendered, so screen readers pick up the message when it appears. */}
+      <p className="revert-line" role="status">
+        {revert.done ? t.settings.reverted : ""}
+      </p>
+      {info && (
+        <button type="button" className="to-calculator" onClick={onShowCalculator}>
+          {t.settings.toCalculator}
+        </button>
       )}
     </section>
   );
