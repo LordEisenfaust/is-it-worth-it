@@ -22,6 +22,7 @@ colors:
   night-hairline: "#353e41"
   night-border: "#6f787b"
   night-ink: "#eef0ef"
+  night-selected: "#3a4447"
   night-faded-ink: "#a3abad"
   night-signal-orange: "#ff7a2e"
   night-burnt-orange: "#ff9a5c"
@@ -175,7 +176,7 @@ Kühles Graphit und Papiergrau tragen alles, ein Signalorange und eine vierstufi
 - **Gebranntes Orange** (`burnt-orange`, dunkel `night-burnt-orange`): die textfähige Variante des Orange: Fokusring, Slider-Füllung. Immer dann, wenn Orange als Text oder Linie auf hellem Grund lesbar sein muss.
 
 ### Secondary
-- **Anthrazit** (`anthracite`): gewählter Zustand im Ansichtswechsel, in Segment-Umschaltern (Darstellung, Monats-/Jahresnetto) und Wochentag-Chips. Text darauf in `on-anthracite`. Im Dunkelmodus kehrt sich die Auswahl um: Fläche in `night-ink`, Schrift in `night-paper`, damit Gewählt und Nicht-gewählt auf einen Blick unterscheidbar sind.
+- **Anthrazit** (`anthracite`, dunkel `night-selected`): gewählter Zustand im Ansichtswechsel, in Segment-Umschaltern (Darstellung, Monats-/Jahresnetto) und Wochentag-Chips. Text darauf in `on-anthracite`. Im Dunkelmodus keine Umkehrung in helle Tinte (die wäre heller als das Urteil), sondern eine dunkle, klar abgesetzte Fläche in `night-selected` (#3a4447, zwischen `night-tint` und `night-border`) mit 2px Rand und Schrift in `night-ink`. Der helle Rand unterscheidet Gewählt von Nicht-gewählt (1px Stahlrand) auf einen Blick; Schrift auf der Fläche 8.8:1, Rand gegen die Karte 13:1.
 
 ### Tertiary
 - **Belegrot** (`receipt-red`, dunkel `night-red`): Fehlertexte, ungültige Felder, der Lösch-Button und die Abrisslinie des Verdicts auf Stufe 4.
@@ -211,7 +212,7 @@ Kühles Graphit und Papiergrau tragen alles, ein Signalorange und eine vierstufi
 - **Body** (400, 1rem, 1.5): Fließtext, Kommentare, Eingaben.
 - **Label** (600, 1rem): Feldbeschriftungen, Legenden, Buttons, Segmente, Werte in der Zusammenfassung.
 - **Small** (400, 0.875rem): Untertitel, graue Zeile des Verdicts (mit `tabular-nums`), Feldfehler (0.9rem), Hinweise in der Feiertagsliste.
-- **Meta** (400, 0.75rem): Fußzeile mit Version und Spruch, zentriert, verblasste Tinte.
+- **Meta** (400, 0.75rem): Versionszeile der Fußzeile (Version, Commit-Link, GitHub-Logo), zentriert, verblasste Tinte. Die Zeile darunter mit „Vibecoded with ♥ by …“ und dem Spruch steht in Small (0.875rem), weil der Spruch der letzte Eindruck der App ist.
 
 ### Named Rules
 **Die Kassendrucker-Regel.** Kein Webfont, kein Schriftmix. Hierarchie entsteht nur über Größe und Gewicht innerhalb der Systemschrift.
@@ -238,7 +239,7 @@ Völlig flach. Es gibt keinen einzigen `box-shadow`. Tiefe entsteht durch Tonstu
 
 ## Shapes
 
-Leicht abgerundete Rechtecke, zwei Radien: 0.5rem für alles Bedienbare (Buttons, Felder, Chips, Segmente, Ansichtswechsel) und 0.75rem für Karten. Rahmen sind immer 1px; die einzige dickere Linie ist die Abrisslinie über dem Verdict (gestrichelt, 1–4px, volle Breite). Segment-Umschalter und Ansichtswechsel sind ein zusammenhängender Block, nur die äußeren Ecken sind gerundet, innen stoßen die Rahmen aneinander (`margin-left: -1px`). Der Fokus ist ein 3px-Ring in gebranntem Orange mit 2px Abstand, bei allen Elementen gleich.
+Leicht abgerundete Rechtecke, zwei Radien: 0.5rem für alles Bedienbare (Buttons, Felder, Chips, Segmente, Ansichtswechsel) und 0.75rem für Karten. Rahmen sind immer 1px (Ausnahme: der 2px-Rand gewählter Elemente im Dunkelmodus); die einzige dickere Linie ist die Abrisslinie über dem Verdict (gestrichelt, 1–4px, volle Breite). Segment-Umschalter und Ansichtswechsel sind ein zusammenhängender Block, nur die äußeren Ecken sind gerundet, innen stoßen die Rahmen aneinander (`margin-left: -1px`). Der Fokus ist ein 3px-Ring in gebranntem Orange mit 2px Abstand, bei allen Elementen gleich.
 
 ## Components
 
@@ -253,7 +254,7 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 
 ### Chips
 - **Style:** Wochentag-Chips (Mo–So) als versteckte Checkboxen mit sichtbarem Kästchen, immer eine Reihe aus sieben gleich breiten Spalten (Grid, Abstand 0.4rem), 2.75rem hoch, 1px Stahlrand. So steht nie ein Tag allein in einer zweiten Zeile.
-- **State:** gewählt = Anthrazit gefüllt, Rahmen in Graphit, helle Schrift; nicht gewählt = transparent.
+- **State:** gewählt = Anthrazit gefüllt, Rahmen in Graphit, helle Schrift (dunkel: `night-selected` mit 2px Rand und Schrift in `night-ink`); nicht gewählt = transparent.
 
 ### Cards / Containers
 - **Corner Style:** 0.75rem.
@@ -284,7 +285,7 @@ Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein e
 ### Do:
 - **Do** jede neue Farbe als Paar für Hell und Dunkel anlegen und in allen drei Blöcken von `src/styles.css` pflegen.
 - **Do** Orange als Text oder Linie immer in gebranntem Orange (`burnt-orange`) setzen; gefülltes Signalorange trägt Graphit-Schrift.
-- **Do** Auswahlzustände (Ansichtswechsel, Segmente, Chips) in Anthrazit zeigen, im Dunkelmodus umgekehrt in heller Tinte, nicht in Orange.
+- **Do** Auswahlzustände (Ansichtswechsel, Segmente, Chips) in Anthrazit zeigen, im Dunkelmodus als dunkle Fläche (`night-selected`) mit 2px hellem Rand und heller Schrift, nie in Orange und nie heller als das Urteil.
 - **Do** neue Bereiche als Karte mit 1rem Innenabstand, 0.75rem Radius und Haarlinie bauen.
 - **Do** den gemeinsamen Fokusring (3px gebranntes Orange, 2px Abstand) auf jedem bedienbaren Element sicherstellen.
 - **Do** Kontrast nach WCAG 2.2 AA in beiden Themes prüfen.

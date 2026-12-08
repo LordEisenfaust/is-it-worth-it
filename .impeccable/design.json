@@ -192,11 +192,11 @@
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Feldfehler und Hinweise."
+        "purpose": "Feldfehler, Hinweise und die Zeile mit dem Fußzeilen-Spruch."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "Fußzeile mit Version und Spruch."
+        "purpose": "Versionszeile der Fußzeile (Version, Commit-Link, GitHub-Logo). Die Zeile mit dem Spruch darunter steht in Small."
       },
       "verdict-1": {
         "displayName": "Verdict Stufe 1",
@@ -257,9 +257,9 @@
       "name": "Ansichtswechsel",
       "kind": "nav",
       "refersTo": "view-tab",
-      "description": "Rechner/Einstellungen als ein Block, aktuelle Ansicht in Anthrazit.",
+      "description": "Rechner/Einstellungen als ein Block, aktuelle Ansicht in Anthrazit (dunkel: night-selected mit 2px hellem Rand).",
       "html": "<nav class=\"ds-tabs\" aria-label=\"Bereiche\"><button class=\"ds-tab\" aria-current=\"page\">Rechner</button><button class=\"ds-tab\">Einstellungen</button></nav>",
-      "css": ".ds-tabs{display:flex}.ds-tab{flex:1;min-height:2.75rem;font:inherit;font-weight:600;padding:.6rem 1rem;border:1px solid var(--border,#7f878a);background:transparent;color:var(--text,#1f2527);cursor:pointer}.ds-tab+.ds-tab{margin-left:-1px}.ds-tab:first-child{border-radius:.5rem 0 0 .5rem}.ds-tab:last-child{border-radius:0 .5rem .5rem 0}.ds-tab[aria-current=page]{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-tab:focus-visible{position:relative;outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-tabs{display:flex}.ds-tab{flex:1;min-height:2.75rem;font:inherit;font-weight:600;padding:.6rem 1rem;border:1px solid var(--border,#7f878a);background:transparent;color:var(--text,#1f2527);cursor:pointer}.ds-tab+.ds-tab{margin-left:-1px}.ds-tab:first-child{border-radius:.5rem 0 0 .5rem}.ds-tab:last-child{border-radius:0 .5rem .5rem 0}.ds-tab[aria-current=page]{position:relative;background:var(--selected,#293133);border-color:var(--selected-edge,#1f2527);border-width:var(--selected-edge-width,1px);color:var(--on-selected,#fff)}.ds-tab:focus-visible{position:relative;outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Betragsfeld",
@@ -273,17 +273,17 @@
       "name": "Segment-Umschalter",
       "kind": "nav",
       "refersTo": "segmented-option",
-      "description": "Radio-Gruppe als Block, gewählt in Anthrazit.",
+      "description": "Radio-Gruppe als Block, gewählt in Anthrazit (dunkel: night-selected mit 2px hellem Rand).",
       "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Darstellung\"><label><input type=\"radio\" name=\"ds-t\" checked><span>System</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Hell</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Dunkel</span></label></div>",
-      "css": ".ds-seg{display:flex}.ds-seg label{position:relative;flex:1}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .5rem;text-align:center;font-weight:600;border:1px solid var(--border,#7f878a);margin-left:-1px;color:var(--text,#1f2527)}.ds-seg label:first-child span{border-radius:.5rem 0 0 .5rem;margin-left:0}.ds-seg label:last-child span{border-radius:0 .5rem .5rem 0}.ds-seg input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-seg input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-seg{display:flex}.ds-seg label{position:relative;flex:1}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}.ds-seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .5rem;text-align:center;font-weight:600;border:1px solid var(--border,#7f878a);margin-left:-1px;color:var(--text,#1f2527)}.ds-seg label:first-child span{border-radius:.5rem 0 0 .5rem;margin-left:0}.ds-seg label:last-child span{border-radius:0 .5rem .5rem 0}.ds-seg input:checked+span{position:relative;background:var(--selected,#293133);border-color:var(--selected-edge,#1f2527);border-width:var(--selected-edge-width,1px);color:var(--on-selected,#fff)}.ds-seg input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Wochentag-Chip",
       "kind": "chip",
       "refersTo": "day-chip",
-      "description": "Checkbox als Kästchen, gewählt in Anthrazit.",
+      "description": "Checkbox als Kästchen, gewählt in Anthrazit (dunkel: night-selected mit 2px hellem Rand).",
       "html": "<div class=\"ds-days\"><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Mo</span></label><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Di</span></label><label class=\"ds-day\"><input type=\"checkbox\"><span>Sa</span></label></div>",
-      "css": ".ds-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}.ds-day{position:relative}.ds-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-day span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;text-align:center;border:1px solid var(--border,#7f878a);border-radius:.5rem;font-weight:600;color:var(--text,#1f2527)}.ds-day input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-day input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}.ds-day{position:relative}.ds-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-day span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;text-align:center;border:1px solid var(--border,#7f878a);border-radius:.5rem;font-weight:600;color:var(--text,#1f2527)}.ds-day input:checked+span{background:var(--selected,#293133);border-color:var(--selected-edge,#1f2527);border-width:var(--selected-edge-width,1px);color:var(--on-selected,#fff)}.ds-day input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Karte",
@@ -347,7 +347,7 @@
     "dos": [
       "**Do** jede neue Farbe als Paar für Hell und Dunkel anlegen und in allen drei Blöcken von `src/styles.css` pflegen.",
       "**Do** Orange als Text oder Linie immer in gebranntem Orange (`burnt-orange`) setzen; gefülltes Signalorange trägt Graphit-Schrift.",
-      "**Do** Auswahlzustände (Ansichtswechsel, Segmente, Chips) in Anthrazit zeigen, im Dunkelmodus umgekehrt in heller Tinte, nicht in Orange.",
+      "**Do** Auswahlzustände (Ansichtswechsel, Segmente, Chips) in Anthrazit zeigen, im Dunkelmodus als dunkle Fläche (`night-selected`, #3a4447) mit 2px hellem Rand und Schrift in `night-ink`, nie in Orange und nie heller als das Urteil.",
       "**Do** neue Bereiche als Karte mit 1rem Innenabstand, 0.75rem Radius und Haarlinie bauen.",
       "**Do** den gemeinsamen Fokusring (3px gebranntes Orange, 2px Abstand) auf jedem bedienbaren Element sicherstellen.",
       "**Do** Kontrast nach WCAG 2.2 AA in beiden Themes prüfen."
