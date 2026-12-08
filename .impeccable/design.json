@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T19:08:20.552Z",
+  "generatedAt": "2026-12-08T19:12:10.260Z",
   "title": "Design System: Lohnt es?",
   "extensions": {
     "colorMeta": {
@@ -251,7 +251,7 @@
       "refersTo": "text-link",
       "description": "Button mitten im Text, der nur in eine andere Ansicht führt („Gehaltsdaten ändern“, „Mehr zum Datenschutz“). Kein Orange: Navigation, keine Aktion.",
       "html": "<p class=\"ds-tl-line\">Gerechnet mit 17,49 € netto pro Stunde. <button class=\"ds-text-link\">Gehaltsdaten ändern</button></p>",
-      "css": ".ds-tl-line{margin:0;font-size:.875rem;color:var(--muted,#596265)}.ds-text-link{font:inherit;padding:0;border:0;border-radius:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.ds-text-link:hover{color:var(--text,#1f2527)}.ds-text-link:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-tl-line{margin:0;font-size:.875rem;color:var(--muted,#596265)}.ds-text-link{font:inherit;padding:.6rem 0;margin:-.6rem 0;border:0;border-radius:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.ds-text-link:hover{color:var(--text,#1f2527)}.ds-text-link:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Ansichtswechsel",
@@ -275,7 +275,7 @@
       "refersTo": "segmented-option",
       "description": "Radio-Gruppe als Block, gewählt in Anthrazit.",
       "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Darstellung\"><label><input type=\"radio\" name=\"ds-t\" checked><span>System</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Hell</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Dunkel</span></label></div>",
-      "css": ".ds-seg{display:inline-flex}.ds-seg label{position:relative;flex:1}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-seg span{display:block;padding:.4rem .9rem;text-align:center;font-weight:600;border:1px solid var(--border,#7f878a);margin-left:-1px;color:var(--text,#1f2527)}.ds-seg label:first-child span{border-radius:.5rem 0 0 .5rem;margin-left:0}.ds-seg label:last-child span{border-radius:0 .5rem .5rem 0}.ds-seg input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-seg input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-seg{display:flex}.ds-seg label{position:relative;flex:1}.ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-seg span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 .5rem;text-align:center;font-weight:600;border:1px solid var(--border,#7f878a);margin-left:-1px;color:var(--text,#1f2527)}.ds-seg label:first-child span{border-radius:.5rem 0 0 .5rem;margin-left:0}.ds-seg label:last-child span{border-radius:0 .5rem .5rem 0}.ds-seg input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-seg input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Wochentag-Chip",
@@ -283,7 +283,7 @@
       "refersTo": "day-chip",
       "description": "Checkbox als Kästchen, gewählt in Anthrazit.",
       "html": "<div class=\"ds-days\"><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Mo</span></label><label class=\"ds-day\"><input type=\"checkbox\" checked><span>Di</span></label><label class=\"ds-day\"><input type=\"checkbox\"><span>Sa</span></label></div>",
-      "css": ".ds-days{display:flex;flex-wrap:wrap;gap:.4rem}.ds-day{position:relative}.ds-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-day span{display:block;min-width:2.6rem;padding:.4rem .5rem;text-align:center;border:1px solid var(--border,#7f878a);border-radius:.5rem;font-weight:600;color:var(--text,#1f2527)}.ds-day input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-day input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+      "css": ".ds-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}.ds-day{position:relative}.ds-day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.ds-day span{display:flex;align-items:center;justify-content:center;min-height:2.75rem;text-align:center;border:1px solid var(--border,#7f878a);border-radius:.5rem;font-weight:600;color:var(--text,#1f2527)}.ds-day input:checked+span{background:var(--brand,#293133);border-color:var(--text,#1f2527);color:var(--on-brand,#fff)}.ds-day input:focus-visible+span{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Karte",

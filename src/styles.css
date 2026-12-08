@@ -251,8 +251,10 @@ button.danger {
 
 /* The verdict is printed below a tear line, like the total on a receipt. It is the loudest element of the app:
    the headline grows with the level, and so does the tear line (thicker, warmer). Text colours never change. */
+/* 1.5rem below the amount field (collapsing with its 1rem margin): the field keeps its focus ring while typing, and the ring (3px + 2px gap)
+   must not crowd the tear line, which carries the escalation. */
 .result {
-  margin: 0;
+  margin: 1.5rem 0 0;
   padding-top: 1rem;
   border-top: 1px dashed var(--border);
 }
@@ -338,9 +340,14 @@ button.danger {
   cursor: pointer;
 }
 
+/* 2.75rem high: a thumb target, the same height as the view switch. */
 .segmented span {
-  display: block;
-  padding: 0.4rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  /* Narrow enough that "Monatsnetto | Jahresnetto" stays one row at 320px. */
+  padding: 0 0.5rem;
   text-align: center;
   font-weight: 600;
   border: 1px solid var(--border);
@@ -367,10 +374,10 @@ button.danger {
   outline-offset: 2px;
 }
 
-/* Weekday checkboxes */
+/* Weekday checkboxes: always one row of seven, so no day ends up alone on a second line. */
 .day-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.4rem;
 }
 
@@ -390,9 +397,10 @@ button.danger {
 }
 
 .day span {
-  display: block;
-  min-width: 2.6rem;
-  padding: 0.4rem 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
   text-align: center;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -529,9 +537,11 @@ footer {
 }
 
 /* An action inside running text (opens the settings): looks like a link, not like a button. */
+/* The padding widens the tap area to a thumb's height; the negative margin keeps the line where it was. */
 .text-link {
   font: inherit;
-  padding: 0;
+  padding: 0.6rem 0;
+  margin: -0.6rem 0;
   border: 0;
   border-radius: 0;
   background: none;
