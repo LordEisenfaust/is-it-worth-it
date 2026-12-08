@@ -11,18 +11,25 @@ export interface AppState {
   theme: ThemeChoice;
   view: View;
   touched: ReadonlySet<SettingsInput>;
+  /**
+   * The Erststart: from a start without usable Gehaltsdaten (or after "Alle Daten löschen") until the first
+   * switch to the calculator. The settings then show only what is needed to get there.
+   */
+  firstStart: boolean;
 }
 
 /**
- * The start from the loaded data: the settings while the Gehaltsdaten are not usable in `year`, otherwise the
- * calculator. With the user's own data everything counts as touched, so their errors show at once.
+ * The start from the loaded data: the settings (as Erststart) while the Gehaltsdaten are not usable in `year`,
+ * otherwise the calculator. With the user's own data everything counts as touched, so their errors show at once.
  */
 export function initAppState({ draft, theme }: Preferences, year: number): AppState {
+  const usable = evaluateSettings(draft, year).ok;
   return {
     draft,
     theme,
-    view: evaluateSettings(draft, year).ok ? "calculator" : "settings",
+    view: usable ? "calculator" : "settings",
     touched: new Set(isDefaultDraft(draft) ? [] : ALL_INPUTS),
+    firstStart: !usable,
   };
 }
 
@@ -43,9 +50,16 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case "chooseTheme":
       return { ...state, theme: action.theme };
     case "showView":
-      return { ...state, view: action.view };
+      // Reaching the calculator ends the Erststart, whichever way (button or navigation).
+      return { ...state, view: action.view, firstStart: state.firstStart && action.view !== "calculator" };
     case "reset":
       // Like a first visit, but the user stays where the delete button is.
-      return { ...state, draft: action.preferences.draft, theme: action.preferences.theme, touched: new Set() };
+      return {
+        ...state,
+        draft: action.preferences.draft,
+        theme: action.preferences.theme,
+        touched: new Set(),
+        firstStart: true,
+      };
   }
 }

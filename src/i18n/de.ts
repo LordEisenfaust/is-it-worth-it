@@ -98,6 +98,10 @@ export const de = {
     holidayOffDay: " (laut Auswahl kein Arbeitstag, nicht abgezogen)",
     /** Below the summary once the Gehaltsdaten are usable: the way on to the calculator. */
     toCalculator: "Passt. Zum Rechner",
+    /** Erststart, right below the net salary once the Gehaltsdaten are usable: the result so far. */
+    firstStartWage: (wage: string) => `Macht ${wage} netto pro Stunde.`,
+    /** Erststart, below that line: the remaining fields already hold defaults. */
+    firstStartRest: "Den Rest unten haben wir vorausgefüllt. Anpassen geht jederzeit.",
   },
 
   /** Display order Monday to Sunday; `value` follows JavaScript (0 = Sunday). */

@@ -21,7 +21,7 @@ Der freche Ton ist der Kern. Ein gewöhnlicher Stundenlohn-Rechner liefert eine 
 ## Operating Context
 
 - Meist am Smartphone, eine Hand, wenig Zeit, oft unterwegs oder in einer Shopping-App nebenher.
-- Erster Start: Einstellungen (Gehaltsdaten) öffnen sich automatisch, bis die Daten gültig sind; danach startet die App im Rechner.
+- Erster Start: Einstellungen (Gehaltsdaten) öffnen sich automatisch, bis die Daten gültig sind; danach startet die App im Rechner. Bis zum ersten Wechsel in den Rechner zeigen die Einstellungen nur, was dorthin führt: der Weg zum Rechner steht direkt unter dem Netto, Darstellung und „Alle Daten löschen“ erscheinen erst danach.
 - Wird per Link geteilt (WhatsApp, Signal & Co.), die Link-Vorschau mit Bild, Titel und Untertitel ist Teil des ersten Eindrucks.
 - Als PWA installierbar und nach dem ersten Besuch offline nutzbar.
 

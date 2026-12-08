@@ -49,8 +49,9 @@ Was die App im Browser behält (`Preferences` in `src/lib/preferences.ts`): den 
 
 ## App-Zustand
 
-Was die App hält, solange sie offen ist (`AppState` in `src/lib/appState.ts`): den **Entwurf**, die **Darstellung**, die **Ansicht** (`View`: Rechner oder Einstellungen) und die berührten Eingaben. Die Auswertung der Gehaltsdaten und die sichtbaren Feldfehler gehören nicht dazu; `App.tsx` berechnet sie bei jedem Rendern daraus.
+Was die App hält, solange sie offen ist (`AppState` in `src/lib/appState.ts`): den **Entwurf**, die **Darstellung**, die **Ansicht** (`View`: Rechner oder Einstellungen), die berührten Eingaben und ob der **Erststart** läuft. Die Auswertung der Gehaltsdaten und die sichtbaren Feldfehler gehören nicht dazu; `App.tsx` berechnet sie bei jedem Rendern daraus.
 
 - **Start** (`initAppState(preferences, year)`): aus den gespeicherten Daten. Die Ansicht ist „Einstellungen“, solange die Gehaltsdaten nicht nutzbar sind, sonst „Rechner“. Bei eigenen Daten (nicht die Standardwerte, `isDefaultDraft`) ist alles berührt.
-- **Übergänge** (`appReducer`): Entwurf ändern, Eingabe berühren, Darstellung wählen, Ansicht wechseln, Zurücksetzen. Zurücksetzen gehört zu „Alle Daten löschen“: `App.tsx` leert vorher den Speicher mit `resetPreferences` und gibt dessen frische Standardwerte mit; nichts ist mehr berührt, die Ansicht bleibt.
+- **Übergänge** (`appReducer`): Entwurf ändern, Eingabe berühren, Darstellung wählen, Ansicht wechseln, Zurücksetzen. Zurücksetzen gehört zu „Alle Daten löschen“: `App.tsx` leert vorher den Speicher mit `resetPreferences` und gibt dessen frische Standardwerte mit; nichts ist mehr berührt, die Ansicht bleibt, der Erststart beginnt neu.
+- **Erststart** (`firstStart`): von einem Start ohne nutzbare Gehaltsdaten (oder „Alle Daten löschen“) bis zum ersten Wechsel in den Rechner, egal ob per Button oder Navigation. Solange er läuft, steht der Weg zum Rechner direkt unter dem Netto, Darstellung und Löschen-Button fehlen.
 - _Vermeiden_: „Session“ (klingt nach Login, den die App nicht hat).

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { t } from "../i18n";
 import { formatEuro, formatHolidayDate, formatHoursPerDay } from "../lib/format";
 import { STATE_CODES, STATE_NAMES, type StateCode } from "../lib/holidays";
@@ -22,9 +23,27 @@ interface Props {
   onTouch: (input: SettingsInput) => void;
   /** Shown once the Gehaltsdaten are usable, so the first start does not end below the form. */
   onShowCalculator: () => void;
+  /** Erststart: the way on to the calculator also sits right below the net salary, the one field without a default. */
+  firstStart: boolean;
+  /** Counts the requests to move the focus to the top of the form (after "Alle Daten löschen"); 0 = none. */
+  focusRequest: number;
 }
 
-export function SettingsForm({ draft, outcome, errors, onChange, onTouch, onShowCalculator }: Props) {
+export function SettingsForm({
+  draft,
+  outcome,
+  errors,
+  onChange,
+  onTouch,
+  onShowCalculator,
+  firstStart,
+  focusRequest,
+}: Props) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusRequest > 0) titleRef.current?.focus();
+  }, [focusRequest]);
+
   const set = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) =>
     onChange({ ...draft, [key]: value });
 
@@ -38,7 +57,9 @@ export function SettingsForm({ draft, outcome, errors, onChange, onTouch, onShow
 
   return (
     <section aria-labelledby="settings-title" className="card">
-      <h2 id="settings-title">{t.settings.title}</h2>
+      <h2 id="settings-title" ref={titleRef} tabIndex={-1}>
+        {t.settings.title}
+      </h2>
       <p className="muted">{t.settings.intro}</p>
 
       <fieldset className="segmented wide">
@@ -95,6 +116,16 @@ export function SettingsForm({ draft, outcome, errors, onChange, onTouch, onShow
             value={draft.monthsPerYear}
             onChange={(e) => set("monthsPerYear", Number(e.target.value))}
           />
+        </div>
+      )}
+
+      {firstStart && info && (
+        <div className="first-step">
+          <p className="first-step-wage">{t.settings.firstStartWage(formatEuro(info.hourlyWage))}</p>
+          <p className="muted">{t.settings.firstStartRest}</p>
+          <button type="button" className="to-calculator" onClick={onShowCalculator}>
+            {t.settings.toCalculator}
+          </button>
         </div>
       )}
 

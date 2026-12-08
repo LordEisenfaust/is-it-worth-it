@@ -246,7 +246,7 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 
 ### Buttons
 - **Shape:** leicht gerundet (0.5rem), 1px Rahmen in derselben Farbe wie die Fläche bzw. Schrift.
-- **Primary:** Signalorange gefüllt, Graphit-Schrift in 600, Innenabstand 0.6rem × 1rem. Für echte Aktionen; derzeit nur „Passt. Zum Rechner“ am Ende der Gehaltsdaten, sobald sie gültig sind (volle Breite, 2.75rem hoch). Danach hat das Betragsfeld den Fokus.
+- **Primary:** Signalorange gefüllt, Graphit-Schrift in 600, Innenabstand 0.6rem × 1rem. Für echte Aktionen; derzeit nur „Passt. Zum Rechner“ am Ende der Gehaltsdaten, sobald sie gültig sind (volle Breite, 2.75rem hoch). Im Erststart steht er zusätzlich direkt unter dem Netto, zusammen mit dem Stundenlohn („Macht … netto pro Stunde.“ im Stil `label`, 1rem, 600) und dem Hinweis auf die vorausgefüllten Felder, oben und unten durch Haarlinien abgesetzt, ohne eigene Fläche. Danach hat das Betragsfeld den Fokus.
 - **Danger:** transparent, Schrift und Rahmen in Belegrot. Nur „Alle gespeicherten Daten löschen“, mit Bestätigungsdialog.
 - **Hover / Focus:** kein eigener Hover-Zustand; Fokus über den gemeinsamen 3px-Ring. Deaktiviert: 50 % Deckkraft.
 
