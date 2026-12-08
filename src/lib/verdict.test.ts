@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../i18n";
 import { defaultDraft, evaluateSettings, type SettingsOutcome } from "./settings";
-import { evaluateAmount } from "./verdict";
+import { evaluateAmount, spokenResult } from "./verdict";
 
 /**
  * Gehaltsdaten with 10 € per hour and 8 h per working day, so an amount is hours × 10.
@@ -174,5 +174,17 @@ describe("evaluateAmount mit echten Gehaltsdaten", () => {
       headline: "18 Arbeitstage und 5 Stunden. Ernsthaft?",
       comment: t.verdict.level4Comment("3 Arbeitswochen und 3 Arbeitstage"),
     });
+  });
+});
+
+describe("spokenResult", () => {
+  it("liest das Urteil mit allen Zeilen vor, den Hinweis allein und beim leeren Feld nichts", () => {
+    const level4 = verdict("2000");
+    expect(spokenResult(level4)).toBe(`${level4.headline} ${level4.comment} ${level4.greyLine}`);
+    const level1 = verdict("5");
+    expect(level1.greyLine).toBeNull();
+    expect(spokenResult(level1)).toBe(`${level1.headline} ${level1.comment}`);
+    expect(spokenResult(evaluateAmount("abc", usable()))).toBe(t.validation.amountInvalid);
+    expect(spokenResult(evaluateAmount("", usable()))).toBe("");
   });
 });

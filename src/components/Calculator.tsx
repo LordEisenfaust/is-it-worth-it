@@ -3,7 +3,10 @@ import { t } from "../i18n";
 import { formatEuro } from "../lib/format";
 import { pickFrom } from "../lib/random";
 import type { SettingsOutcome } from "../lib/settings";
-import { evaluateAmount } from "../lib/verdict";
+import { evaluateAmount, spokenResult } from "../lib/verdict";
+
+/** Pause after the last keystroke before the result is announced, so "6", "60", "600" are not read out one by one. */
+const ANNOUNCE_DELAY_MS = 700;
 
 interface Props {
   /** Changes whenever the app switches to the calculator; the amount field then takes the focus. */
@@ -27,9 +30,18 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
   const result = evaluateAmount(amountText, outcome);
   const statusRef = useRef<HTMLDivElement>(null);
 
+  // The visible result changes with every keystroke; the screen reader hears it once the typing pauses.
+  const spoken = spokenResult(result);
+  const [announced, setAnnounced] = useState(spoken);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAnnounced(spoken), ANNOUNCE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [spoken]);
+
   // "Fertig" on the phone keyboard submits the form: the keyboard closes and the whole verdict comes into view.
   function closeKeyboard(e: React.FormEvent) {
     e.preventDefault();
+    setAnnounced(spoken);
     amountRef.current?.blur();
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     statusRef.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
@@ -52,7 +64,7 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
               placeholder={t.calculator.amountPlaceholder}
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
-              aria-describedby="calc-status"
+              aria-describedby={result.kind === "hint" ? "calc-status" : undefined}
               aria-invalid={result.kind === "hint" && result.cause === "amount"}
             />
             {/* Decorative: the label already says "in Euro". */}
@@ -66,7 +78,6 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
           ref={statusRef}
           id="calc-status"
           className={result.kind === "verdict" ? `result level-${result.level}` : "result"}
-          aria-live="polite"
         >
           {result.kind === "verdict" ? (
             <>
@@ -81,7 +92,12 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
           )}
         </div>
 
-        {/* Outside the live region: it changes only with the settings, not with the Betrag. */}
+        {/* The announcement of the result, delayed while typing (see ANNOUNCE_DELAY_MS). */}
+        <p id="calc-announce" className="visually-hidden" role="status">
+          {announced}
+        </p>
+
+        {/* Not announced: it changes only with the settings, not with the Betrag. */}
         <p className="muted basis">
           {outcome.ok && <>{t.calculator.basis(formatEuro(outcome.info.hourlyWage))} </>}
           <button type="button" className="text-link" onClick={onShowSettings}>

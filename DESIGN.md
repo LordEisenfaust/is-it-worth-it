@@ -274,7 +274,7 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 - **Ansichtswechsel:** zwei Buttons („Rechner“, „Einstellungen“) als ein Block über die volle Breite, 2.75rem hoch; die aktuelle Ansicht in Anthrazit mit `aria-current="page"`, die andere transparent mit Stahlrand. Kein Orange: Navigation ist Auswahl, keine Aktion.
 
 ### Verdict (Signature Component)
-Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1rem Abstand darüber, `aria-live="polite"`. Drei Inhalte:
+Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1rem Abstand darüber. Selbst keine Live-Region: Screenreader hören das Ergebnis über eine versteckte Statuszeile (`#calc-announce`), die erst 700 ms nach dem letzten Tastendruck nachzieht, bei „Fertig“ sofort. Drei Inhalte:
 - **Leer:** 1px gestrichelte Linie in Stahl, darunter ein zufälliger Leertext in verblasster Tinte.
 - **Hinweis:** gleiche Linie, darunter ein Fehlertext in Belegrot.
 - **Verdict:** Überschrift in Verdict-Typo der jeweiligen Stufe, Kommentar in Body, ab Stufe 3 die graue Zeile in Small mit `tabular-nums`. Die Abrisslinie eskaliert mit: 1px gestrichelt Stahl (1), 2px gestrichelt Ocker (2), 3px gestrichelt Signalorange (3), 4px durchgezogen Belegrot (4).

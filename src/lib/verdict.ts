@@ -77,3 +77,18 @@ function workTimeVerdict(parts: WorkTimeParts, hours: number, info: WageInfo): V
     comment: v.level4Comment(formatWeeksDays(parts.days, workdaysPerWeek)),
   };
 }
+
+/**
+ * What a screen reader announces for a result: the verdict with its lines, or the hint. Nothing for the empty box,
+ * whose nudge is no news.
+ */
+export function spokenResult(result: AmountResult): string {
+  switch (result.kind) {
+    case "empty":
+      return "";
+    case "hint":
+      return result.text;
+    case "verdict":
+      return [result.headline, result.comment, result.greyLine].filter(Boolean).join(" ");
+  }
+}
