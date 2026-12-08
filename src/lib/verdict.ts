@@ -1,7 +1,7 @@
 import { t } from "../i18n";
-import { formatEuro, formatHoursMinutes, formatWeeksDays, splitWorkTime, type WorkTimeParts } from "./format";
+import { formatEuro, formatHoursMinutes, formatShare, splitWorkTime, type WorkTimeParts } from "./format";
 import { parseAmount } from "./parse";
-import type { SettingsOutcome, WageInfo } from "./settings";
+import { firstInvalidField, type SettingsField, type SettingsOutcome, type WageInfo } from "./settings";
 
 /** 1 = under an hour, 2 = under a working day, 3 = under a working week, 4 = a week or more. */
 export type VerdictLevel = 1 | 2 | 3 | 4;
@@ -15,8 +15,9 @@ interface Verdict {
 /** What the result box shows for the entered Betrag. */
 export type AmountResult =
   | { kind: "empty" }
-  /** `cause` says where the problem lies: the Gehaltsdaten or the entered Betrag. */
-  | { kind: "hint"; text: string; cause: "settings" | "amount" }
+  /** `cause` says where the problem lies: the Gehaltsdaten (at `field`) or the entered Betrag. */
+  | { kind: "hint"; text: string; cause: "settings"; field: SettingsField }
+  | { kind: "hint"; text: string; cause: "amount" }
   /** `greyLine` holds the Betrag and the exact working time from Stufe 3 on; below that the headline says it all. */
   | (Verdict & { kind: "verdict"; greyLine: string | null });
 
@@ -25,7 +26,10 @@ export type AmountResult =
  * ("Vorschlag C" in docs/ausgabe-varianten.md); times are always broken down into at most two units.
  */
 export function evaluateAmount(amountText: string, outcome: SettingsOutcome): AmountResult {
-  if (!outcome.ok) return { kind: "hint", text: t.calculator.settingsMissing, cause: "settings" };
+  if (!outcome.ok) {
+    const field = firstInvalidField(outcome.errors);
+    return { kind: "hint", text: t.calculator.settingsMissing(t.settings.fieldNames[field]), cause: "settings", field };
+  }
   if (amountText.trim() === "") return { kind: "empty" };
   const amount = parseAmount(amountText);
   if (!amount.ok) return { kind: "hint", text: amount.error, cause: "amount" };
@@ -44,7 +48,7 @@ export function evaluateAmount(amountText: string, outcome: SettingsOutcome): Am
 }
 
 function workTimeVerdict(parts: WorkTimeParts, hours: number, info: WageInfo): Verdict {
-  const { hoursPerDay, workdaysPerWeek } = info;
+  const { hoursPerDay, workdaysPerWeek, workingDaysPerYear } = info;
   const v = t.verdict;
 
   if (parts.unit === "minutes") {
@@ -70,11 +74,12 @@ function workTimeVerdict(parts: WorkTimeParts, hours: number, info: WageInfo): V
     return { level: 3, headline: v.level3Headline(parts.text), comment: v.level3Comment };
   }
 
+  const yearShare = hours / (workingDaysPerYear * hoursPerDay);
   return {
     level: 4,
     headline: v.level4Headline(parts.text),
-    // Same whole days as the headline, so both lines never contradict each other.
-    comment: v.level4Comment(formatWeeksDays(parts.days, workdaysPerWeek)),
+    // A share of the working year instead of the time again, so the comment keeps growing with the amount.
+    comment: yearShare >= 1 ? v.level4CommentYear : v.level4Comment(formatShare(yearShare)),
   };
 }
 

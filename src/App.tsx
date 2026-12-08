@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from "react";
 import { AppFooter } from "./components/AppFooter";
 import { Calculator } from "./components/Calculator";
 import { PrivacyPanel } from "./components/PrivacyPanel";
-import { SettingsForm } from "./components/SettingsForm";
+import { FIELD_INPUT_IDS, SettingsForm } from "./components/SettingsForm";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { t } from "./i18n";
 import { appReducer, initAppState } from "./lib/appState";
@@ -30,16 +30,17 @@ export function App() {
     setCalculatorFocus((n) => n + 1);
   };
 
-  // A heading in the settings to focus once it is rendered (it may only appear with the switch of the view).
+  // An element in the settings to focus once it is rendered (it may only appear with the switch of the view).
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
   useEffect(() => {
     if (focusTarget === null) return;
     document.getElementById(focusTarget)?.focus();
     setFocusTarget(null);
   }, [focusTarget]);
-  const showSettings = (heading: "settings-title" | "privacy-title") => {
+  // A heading, or the input of a field that keeps the Gehaltsdaten from being usable.
+  const showSettings = (target: string) => {
     dispatch({ type: "showView", view: "settings" });
-    setFocusTarget(heading);
+    setFocusTarget(target);
   };
 
   // resetPreferences clears the storage and hands back the fresh defaults for the App-Zustand. The delete button
@@ -81,7 +82,7 @@ export function App() {
           <Calculator
             focusRequest={calculatorFocus}
             outcome={outcome}
-            onShowSettings={() => showSettings("settings-title")}
+            onShowSettings={(field) => showSettings(field ? FIELD_INPUT_IDS[field] : "settings-title")}
           />
         </div>
         {view === "settings" && (

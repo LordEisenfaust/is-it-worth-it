@@ -35,8 +35,9 @@ export const de = {
     amountLabel: "Betrag in Euro",
     amountPlaceholder: "z. B. 1599 für ein neues Handy",
     amountUnit: "€",
-    settingsMissing: "Bitte zuerst die Gehaltsdaten in den Einstellungen vollständig und gültig ausfüllen.",
-    /** Below that hint: opens the settings. */
+    /** While the Gehaltsdaten are unusable: names the first field that still needs attention (settings.fieldNames). */
+    settingsMissing: (field: string) => `In den Gehaltsdaten hakt's noch: ${field}.`,
+    /** Below that hint: opens the settings at that field. */
     settingsLink: "Gehaltsdaten ausfüllen",
     /** Below the result: what every verdict is based on, so nobody has to remember the settings. */
     basis: (wage: string) => `Gerechnet mit ${wage} netto pro Stunde.`,
@@ -64,20 +65,22 @@ export const de = {
     level3Comment: "Schlaf lieber noch eine Nacht drüber.",
     /** No "Arbeit" after the time: from Stufe 4 on it always holds "Arbeitstage". */
     level4Headline: (time: string) => `${time}. Ernsthaft?`,
-    level4Comment: (weeks: string) => `${weeks} deines Lebens. Das muss es dir wert sein.`,
+    /** The share of the Arbeitstage pro Jahr, e.g. "19 %"; the headline already says the time. */
+    level4Comment: (share: string) => `${share} deines Arbeitsjahres. Das muss es dir wert sein.`,
+    /** Stufe 4 from a whole working year on. */
+    level4CommentYear: "Mindestens ein ganzes Arbeitsjahr. Das ist kein Einkauf mehr, das ist ein Lebensabschnitt.",
     /** Muted line from Stufe 3 on: the Betrag and the exact working time. */
     greyLine: (amount: string, time: string) => `${amount} · ≈\u00a0${time}`,
   },
 
   /**
-   * Unit words as [singular, plural] and the joiner of two units ("6 Arbeitstage und 1 Stunde"). Days and weeks are
-   * working days and weeks (a day has the hours per working day), so the words say so.
+   * Unit words as [singular, plural] and the joiner of two units ("6 Arbeitstage und 1 Stunde"). Days are working days
+   * (a day has the hours per working day), so the word says so.
    */
   units: {
     minute: ["Minute", "Minuten"] as [string, string],
     hour: ["Stunde", "Stunden"] as [string, string],
     day: ["Arbeitstag", "Arbeitstage"] as [string, string],
-    week: ["Arbeitswoche", "Arbeitswochen"] as [string, string],
     and: "und",
   },
 
@@ -111,6 +114,16 @@ export const de = {
     firstStartWage: (wage: string) => `Macht ${wage} netto pro Stunde.`,
     /** Erststart, below that line: the remaining fields already hold defaults. */
     firstStartRest: "Den Rest unten haben wir vorausgefüllt. Anpassen geht jederzeit.",
+    /** In place of the summary while the Gehaltsdaten are unusable (not in the Erststart). */
+    pending: (field: string) => `Noch offen: ${field}. Danach geht's zum Rechner.`,
+    /** Short field names for settings.pending and calculator.settingsMissing. */
+    fieldNames: {
+      net: "Netto",
+      monthsPerYear: "Monatsgehälter",
+      weeklyHours: "Wochenstunden",
+      workdays: "Arbeitstage",
+      vacationDays: "Urlaubstage",
+    },
   },
 
   /** Display order Monday to Sunday; `value` follows JavaScript (0 = Sunday). */
@@ -150,8 +163,8 @@ export const de = {
   privacy: {
     title: "Datenschutz",
     text:
-      "Deine Eingaben verlassen nie deinen Browser: Sie werden ausschließlich lokal gespeichert (localStorage). " +
-      "Es gibt kein Backend, keinen Login und kein Tracking.",
+      "Deine Eingaben verlassen nie deinen Browser. Sie werden nur hier auf diesem Gerät gespeichert. " +
+      "Es gibt keinen Login, kein Tracking und keinen Server, der deine Daten sieht.",
     deleteButton: "Alle gespeicherten Daten löschen",
     deleteConfirm: "Wirklich alle gespeicherten Daten (Gehaltsdaten, Darstellung) löschen?",
   },

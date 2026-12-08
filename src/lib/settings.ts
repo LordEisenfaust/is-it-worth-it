@@ -70,6 +70,12 @@ interface ValidationResult {
   errors: FieldErrors;
 }
 
+/** The first field, in the order of the form, that keeps the Gehaltsdaten from being usable. */
+export function firstInvalidField(errors: FieldErrors): SettingsField {
+  const order: SettingsField[] = ["net", "monthsPerYear", "weeklyHours", "workdays", "vacationDays"];
+  return order.find((field) => errors[field] !== undefined) ?? "net";
+}
+
 /** Whether the draft holds the defaults, ignoring the order in which workdays were ticked. */
 export function isDefaultDraft(draft: SettingsDraft): boolean {
   const normalize = (d: SettingsDraft) => JSON.stringify({ ...d, workdays: [...d.workdays].sort((a, b) => a - b) });

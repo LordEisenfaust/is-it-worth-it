@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T12:34:36.891Z",
+  "generatedAt": "2026-12-08T18:24:11.616Z",
   "title": "Design System: Lohnt es?",
   "extensions": {
     "colorMeta": {
@@ -184,7 +184,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Fließtext, Kommentare, Eingaben."
+        "purpose": "Fließtext, Kommentare, Eingaben. Absätze mit text-wrap: pretty, kein Wort allein in der letzten Zeile."
       },
       "label": {
         "displayName": "Label",
@@ -200,19 +200,19 @@
       },
       "verdict-1": {
         "displayName": "Verdict Stufe 1",
-        "purpose": "Überschrift des Urteils auf Stufe 1; wächst mit der Stufe, immer die größte Schrift."
+        "purpose": "Überschrift des Urteils auf Stufe 1; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
       },
       "verdict-2": {
         "displayName": "Verdict Stufe 2",
-        "purpose": "Überschrift des Urteils auf Stufe 2; wächst mit der Stufe, immer die größte Schrift."
+        "purpose": "Überschrift des Urteils auf Stufe 2; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
       },
       "verdict-3": {
         "displayName": "Verdict Stufe 3",
-        "purpose": "Überschrift des Urteils auf Stufe 3; wächst mit der Stufe, immer die größte Schrift."
+        "purpose": "Überschrift des Urteils auf Stufe 3; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
       },
       "verdict-4": {
         "displayName": "Verdict Stufe 4",
-        "purpose": "Überschrift des Urteils auf Stufe 4; wächst mit der Stufe, immer die größte Schrift."
+        "purpose": "Überschrift des Urteils auf Stufe 4; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
       }
     },
     "shadows": [],
@@ -244,6 +244,14 @@
       "description": "Nur „Alle gespeicherten Daten löschen“.",
       "html": "<button class=\"ds-btn-danger\">Alle gespeicherten Daten löschen</button>",
       "css": ".ds-btn-danger{font:inherit;font-weight:600;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--danger,#b42318);background:transparent;color:var(--danger,#b42318);cursor:pointer}.ds-btn-danger:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
+    },
+    {
+      "name": "Text-Link",
+      "kind": "button",
+      "refersTo": "text-link",
+      "description": "Button mitten im Text, der nur in eine andere Ansicht führt („Gehaltsdaten ändern“, „Mehr zum Datenschutz“). Kein Orange: Navigation, keine Aktion.",
+      "html": "<p class=\"ds-tl-line\">Gerechnet mit 17,49 € netto pro Stunde. <button class=\"ds-text-link\">Gehaltsdaten ändern</button></p>",
+      "css": ".ds-tl-line{margin:0;font-size:.875rem;color:var(--muted,#596265)}.ds-text-link{font:inherit;padding:0;border:0;border-radius:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.ds-text-link:hover{color:var(--text,#1f2527)}.ds-text-link:focus-visible{outline:3px solid var(--focus,#a3440b);outline-offset:2px}"
     },
     {
       "name": "Ansichtswechsel",
@@ -289,9 +297,9 @@
       "name": "Verdict",
       "kind": "custom",
       "refersTo": "verdict",
-      "description": "Urteil unter der Abrisslinie, hier Stufe 4; Schrift und Linie wachsen mit der Stufe.",
-      "html": "<div class=\"ds-verdict ds-l4\"><p class=\"ds-v-head\">10 Tage und 5 Stunden Arbeit. Ernsthaft?</p><p>2 Wochen deines Lebens. Das muss es dir wert sein.</p><p class=\"ds-v-grey\">1.599,00 € · ≈ 84 Stunden und 54 Minuten</p></div>",
-      "css": ".ds-verdict{padding-top:1rem;border-top:1px dashed var(--border,#7f878a);color:var(--text,#1f2527)}.ds-verdict p{margin:0 0 .5rem}.ds-verdict p:last-child{margin:0}.ds-v-head{font-size:1.375rem;font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}.ds-v-grey{color:var(--muted,#596265);font-size:.875rem;font-variant-numeric:tabular-nums}.ds-l2{border-top:2px dashed var(--warn,#c99700)}.ds-l2 .ds-v-head{font-size:1.625rem}.ds-l3{border-top:3px dashed var(--accent,#f26b1d)}.ds-l3 .ds-v-head{font-size:1.875rem}.ds-l4{border-top:4px solid var(--danger,#b42318)}.ds-l4 .ds-v-head{font-size:2.125rem;letter-spacing:-.02em}"
+      "description": "Urteil unter der Abrisslinie, hier Stufe 4; Schrift und Linie wachsen mit der Stufe. Keine eigene Live-Region: eine versteckte Statuszeile sagt das Ergebnis 700 ms nach dem letzten Tastendruck an.",
+      "html": "<div class=\"ds-verdict ds-l4\"><p class=\"ds-v-head\">42 Arbeitstage und 7 Stunden. Ernsthaft?</p><p>8 Arbeitswochen und 2 Arbeitstage deines Lebens. Das muss es dir wert sein.</p><p class=\"ds-v-grey\">6.000,00 € · ≈ 343 Stunden und 5 Minuten</p></div>",
+      "css": ".ds-verdict{padding-top:1rem;border-top:1px dashed var(--border,#7f878a);color:var(--text,#1f2527)}.ds-verdict p{margin:0 0 .5rem;text-wrap:pretty}.ds-verdict p:last-child{margin:0}.ds-v-head{font-size:1.375rem;font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}.ds-v-grey{color:var(--muted,#596265);font-size:.875rem;font-variant-numeric:tabular-nums}.ds-l2{border-top:2px dashed var(--warn,#c99700)}.ds-l2 .ds-v-head{font-size:1.625rem}.ds-l3{border-top:3px dashed var(--accent,#f26b1d)}.ds-l3 .ds-v-head{font-size:1.875rem}.ds-l4{border-top:4px solid var(--danger,#b42318)}.ds-l4 .ds-v-head{font-size:2.125rem;letter-spacing:-.02em}"
     }
   ],
   "narrative": {

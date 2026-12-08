@@ -69,7 +69,8 @@ test("Erststart zeigt die Einstellungen, danach rechnet der Rechner in vier Stuf
     if (c.grey) await expect(grey).toHaveText(c.grey);
     else await expect(grey).toHaveCount(0);
   }
-  await expect(result(page)).toContainText(t.verdict.level4Comment("2 Arbeitswochen und 2 Arbeitstage"));
+  // 2.000 € of 36.000 € a year.
+  await expect(result(page)).toContainText(t.verdict.level4Comment("6\u00a0%"));
 
   await amount.fill("abc");
   await expect(result(page)).toContainText(t.validation.amountInvalid);
@@ -263,13 +264,14 @@ test("Ungültige Gehaltsdaten zeigen Fehler und einen Hinweis im Rechner", async
   await net.blur();
   await expect(page.getByText(t.validation.netInvalid(t.settings.monthly))).toBeVisible();
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
-  await expect(result(page)).toContainText(t.calculator.settingsMissing);
+  await expect(result(page)).toContainText(t.calculator.settingsMissing(t.settings.fieldNames.net));
   // No hourly wage to show, only the way to the settings.
   await expect(page.locator(".basis")).toHaveText(t.calculator.settingsLink);
 
-  // The way back leads straight to the top of the Gehaltsdaten.
+  // The way back leads straight to the field that needs attention, and the form says what is still open.
   await page.getByRole("button", { name: t.calculator.settingsLink }).click();
-  await expect(page.getByRole("heading", { name: t.settings.title })).toBeFocused();
+  await expect(page.getByLabel(t.settings.netLabelMonthly)).toBeFocused();
+  await expect(page.getByText(t.settings.pending(t.settings.fieldNames.net))).toBeVisible();
 });
 
 // NRW 2026, Mo–Fr: 261 Wochentage − 8 Feiertage = 253 Tage, also bleibt mit 253 Urlaubstagen keiner übrig.
@@ -287,7 +289,7 @@ test("Zu viele Urlaubstage zeigen den Fehler in den Einstellungen und einen Hinw
   await expect(page.getByRole("heading", { name: t.settings.summaryTitle(2026) })).toBeHidden();
 
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
-  await expect(result(page)).toContainText(t.calculator.settingsMissing);
+  await expect(result(page)).toContainText(t.calculator.settingsMissing(t.settings.fieldNames.vacationDays));
 });
 
 test("Wer Arbeitstage abwählt, bis keiner übrig bleibt, sieht den Fehler an den Urlaubstagen", async ({ page }) => {
@@ -311,7 +313,7 @@ test("Wer Arbeitstage abwählt, bis ein Tag über 24 Stunden hätte, sieht den F
   await expect(page.getByText(t.validation.hoursPerDayTooMany)).toBeVisible();
   await expect(page.getByLabel(t.settings.weeklyHoursLabel)).toHaveAttribute("aria-invalid", "true");
   await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
-  await expect(result(page)).toContainText(t.calculator.settingsMissing);
+  await expect(result(page)).toContainText(t.calculator.settingsMissing(t.settings.fieldNames.weeklyHours));
 });
 
 test("Erststart: Nach einem Abstecher in den Rechner bleiben nie berührte Felder ohne Fehler", async ({ page }) => {
