@@ -5,7 +5,7 @@ import { PrivacyPanel } from "./components/PrivacyPanel";
 import { FIELD_INPUT_IDS, SettingsForm } from "./components/SettingsForm";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { t } from "./i18n";
-import { appReducer, initAppState } from "./lib/appState";
+import { appReducer, canRevert, initAppState, type View } from "./lib/appState";
 import { loadPreferences, resetPreferences, savePreferences } from "./lib/preferences";
 import { evaluateSettings, visibleErrors } from "./lib/settings";
 import { applyTheme } from "./lib/theme";
@@ -23,10 +23,17 @@ export function App() {
   const outcome = useMemo(() => evaluateSettings(draft, year), [draft, year]);
   const errors = useMemo(() => visibleErrors(outcome, touched), [outcome, touched]);
 
+  // Set by "Änderungen zurücksetzen" for the status line; any later change or switch of the view clears it.
+  const [reverted, setReverted] = useState(false);
+  const showView = (next: View) => {
+    dispatch({ type: "showView", view: next });
+    setReverted(false);
+  };
+
   // Counts the switches to the calculator, so the Rechner can focus its amount field after each one.
   const [calculatorFocus, setCalculatorFocus] = useState(0);
   const showCalculator = () => {
-    dispatch({ type: "showView", view: "calculator" });
+    showView("calculator");
     setCalculatorFocus((n) => n + 1);
   };
 
@@ -39,7 +46,7 @@ export function App() {
   }, [focusTarget]);
   // A heading, or the input of a field that keeps the Gehaltsdaten from being usable.
   const showSettings = (target: string) => {
-    dispatch({ type: "showView", view: "settings" });
+    showView("settings");
     setFocusTarget(target);
   };
 
@@ -47,6 +54,13 @@ export function App() {
   // disappears with the data (Erststart again), so the focus moves to the top of the now empty form.
   const deleteEverything = () => {
     dispatch({ type: "reset", preferences: resetPreferences() });
+    setFocusTarget("settings-title");
+  };
+
+  // The draft is back to the Stand beim Betreten (and saved as always); the focus goes to the top of the form.
+  const revertDraft = () => {
+    dispatch({ type: "revertDraft" });
+    setReverted(true);
     setFocusTarget("settings-title");
   };
 
@@ -70,7 +84,7 @@ export function App() {
           type="button"
           className="view-tab"
           aria-current={view === "settings" ? "page" : undefined}
-          onClick={() => dispatch({ type: "showView", view: "settings" })}
+          onClick={() => showView("settings")}
         >
           {t.app.navSettings}
         </button>
@@ -91,10 +105,16 @@ export function App() {
               draft={draft}
               outcome={outcome}
               errors={errors}
-              onChange={(edited) => dispatch({ type: "editDraft", draft: edited })}
+              onChange={(edited) => {
+                dispatch({ type: "editDraft", draft: edited });
+                setReverted(false);
+              }}
               onTouch={(input) => dispatch({ type: "touch", input })}
               onShowCalculator={showCalculator}
               firstStart={firstStart}
+              canRevert={canRevert(state)}
+              reverted={reverted}
+              onRevert={revertDraft}
             />
             {/* Erststart: only what leads to the first verdict, plus the promise that the salary stays here. */}
             {!firstStart && (

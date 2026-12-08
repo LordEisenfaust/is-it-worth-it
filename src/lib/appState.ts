@@ -1,5 +1,12 @@
 import type { Preferences } from "./preferences";
-import { ALL_INPUTS, evaluateSettings, isDefaultDraft, type SettingsDraft, type SettingsInput } from "./settings";
+import {
+  ALL_INPUTS,
+  evaluateSettings,
+  isDefaultDraft,
+  sameDraft,
+  type SettingsDraft,
+  type SettingsInput,
+} from "./settings";
 import type { ThemeChoice } from "./theme";
 
 /** The two views of the app; the calculator stays mounted while the settings are shown. */
@@ -16,6 +23,11 @@ export interface AppState {
    * switch to the calculator. The settings then show only what is needed to get there.
    */
   firstStart: boolean;
+  /**
+   * The Stand beim Betreten: the draft as it was when the settings were entered (not in the Erststart), so
+   * "Änderungen zurücksetzen" can go back to it. Dropped on the switch to the calculator, which confirms the draft.
+   */
+  entryDraft?: SettingsDraft;
 }
 
 /**
@@ -38,6 +50,8 @@ export type AppAction =
   | { type: "touch"; input: SettingsInput }
   | { type: "chooseTheme"; theme: ThemeChoice }
   | { type: "showView"; view: View }
+  /** "Änderungen zurücksetzen": back to the Stand beim Betreten; a no-op without one. */
+  | { type: "revertDraft" }
   /** "Alle Daten löschen": `preferences` are the fresh defaults from `resetPreferences`, which clears the storage. */
   | { type: "reset"; preferences: Preferences };
 
@@ -49,17 +63,33 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return state.touched.has(action.input) ? state : { ...state, touched: new Set([...state.touched, action.input]) };
     case "chooseTheme":
       return { ...state, theme: action.theme };
-    case "showView":
+    case "showView": {
       // Reaching the calculator ends the Erststart, whichever way (button or navigation).
-      return { ...state, view: action.view, firstStart: state.firstStart && action.view !== "calculator" };
+      const firstStart = state.firstStart && action.view !== "calculator";
+      return { ...state, view: action.view, firstStart, entryDraft: entryDraftFor(state, action.view, firstStart) };
+    }
+    case "revertDraft":
+      return state.entryDraft ? { ...state, draft: state.entryDraft } : state;
     case "reset":
       // Like a first visit, but the user stays where the delete button is.
       return {
         ...state,
+        entryDraft: undefined,
         draft: action.preferences.draft,
         theme: action.preferences.theme,
         touched: new Set(),
         firstStart: true,
       };
   }
+}
+
+/** Remembered on entering the settings (kept while staying there), never in the Erststart, dropped elsewhere. */
+function entryDraftFor(state: AppState, view: View, firstStart: boolean): SettingsDraft | undefined {
+  if (view !== "settings" || firstStart) return undefined;
+  return state.view === "settings" && state.entryDraft ? state.entryDraft : state.draft;
+}
+
+/** Whether "Änderungen zurücksetzen" has something to do: the draft differs from the Stand beim Betreten. */
+export function canRevert(state: AppState): boolean {
+  return state.entryDraft !== undefined && !sameDraft(state.draft, state.entryDraft);
 }

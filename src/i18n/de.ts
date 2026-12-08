@@ -113,6 +113,12 @@ export const de = {
     firstStartRest: "Den Rest unten haben wir vorausgefüllt. Anpassen geht jederzeit.",
     /** In place of the summary while the Gehaltsdaten are unusable (not in the Erststart). */
     pending: (field: string) => `Noch offen: ${field}. Danach geht's zum Rechner.`,
+    /** Below the summary (or settings.pending) once the Gehaltsdaten differ from when the settings were opened. */
+    revertSaved: "Schon gespeichert.",
+    /** After settings.revertSaved: goes back to the Gehaltsdaten as they were when the settings were opened. */
+    revertLink: "Änderungen zurücksetzen",
+    /** Status after settings.revertLink, in place of that line. */
+    reverted: "Änderungen zurückgesetzt.",
     /** Short field names for settings.pending and calculator.settingsMissing. */
     fieldNames: {
       net: "Netto",

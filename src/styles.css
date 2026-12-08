@@ -462,6 +462,17 @@ button.danger {
   color: var(--muted);
 }
 
+/* "Schon gespeichert. Änderungen zurücksetzen" and the status after it: a quiet line, Small in faded ink. */
+.revert-line {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.revert-line:empty {
+  margin: 0;
+}
+
 .summary {
   margin-top: 1rem;
   padding-top: 1rem;
