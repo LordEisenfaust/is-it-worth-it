@@ -45,29 +45,27 @@ test("Erststart zeigt die Einstellungen, danach rechnet der Rechner in vier Stuf
   // 3000 € × 12 / (253 − 30 days × 8 h) = 20,18 €/h.
   const amount = page.getByLabel(t.calculator.amountLabel);
   const cases = [
-    { value: "15", level: 1, text: t.verdict.level1Headline("45 Minuten"), grey: null },
-    { value: "120", level: 2, text: t.verdict.level2Headline("5 Stunden und 57 Minuten"), grey: null },
+    { value: "15", level: 1, text: t.verdict.level1Headline("45 Minuten"), grey: "15,00 €" },
+    { value: "120", level: 2, text: t.verdict.level2Headline("5 Stunden und 57 Minuten"), grey: "120,00 €" },
     {
       value: "600",
       level: 3,
       text: t.verdict.level3Headline("3 Arbeitstage und 6 Stunden"),
-      grey: t.verdict.greyLine("600,00 €", "29 Stunden und 44 Minuten"),
+      grey: "600,00 €",
     },
     {
       value: "2000",
       level: 4,
       text: t.verdict.level4Headline("12 Arbeitstage und 3 Stunden"),
-      grey: t.verdict.greyLine("2.000,00 €", "99 Stunden und 7 Minuten"),
+      grey: "2.000,00 €",
     },
   ];
   for (const c of cases) {
     await amount.fill(c.value);
     await expect(result(page)).toContainText(c.text);
     await expect(result(page)).toHaveClass(new RegExp(`level-${c.level}`));
-    // The grey line (amount and exact hours) only appears from a working day on; small amounts need no extra line.
-    const grey = result(page).locator("p.muted");
-    if (c.grey) await expect(grey).toHaveText(c.grey);
-    else await expect(grey).toHaveCount(0);
+    // The grey line shows the Betrag as understood, on every Stufe.
+    await expect(result(page).locator("p.muted")).toHaveText(c.grey);
   }
   // 2.000 € of 36.000 € a year.
   await expect(result(page)).toContainText(t.verdict.level4Comment("6\u00a0%"));

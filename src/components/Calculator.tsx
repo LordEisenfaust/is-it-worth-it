@@ -83,7 +83,7 @@ export function Calculator({ focusRequest, outcome, onShowSettings }: Props) {
             <>
               <p className="result-primary">{result.headline}</p>
               <p>{result.comment}</p>
-              {result.greyLine && <p className="muted result-figures">{result.greyLine}</p>}
+              <p className="muted result-figures">{result.greyLine}</p>
             </>
           ) : result.kind === "hint" ? (
             <p className="error">{result.text}</p>

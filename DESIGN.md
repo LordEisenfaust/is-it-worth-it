@@ -277,7 +277,7 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 Das Urteil unter der Betragseingabe ist der einzige laute Moment der App. Kein eigener Kasten: Es steht in der Rechner-Karte unter einer Abrisslinie über die volle Breite, 1rem Abstand darüber. Selbst keine Live-Region: Screenreader hören das Ergebnis über eine versteckte Statuszeile (`#calc-announce`), die erst 700 ms nach dem letzten Tastendruck nachzieht, bei „Fertig“ sofort. Drei Inhalte:
 - **Leer:** 1px gestrichelte Linie in Stahl, darunter ein zufälliger Leertext in verblasster Tinte.
 - **Hinweis:** gleiche Linie, darunter ein Fehlertext in Belegrot.
-- **Verdict:** Überschrift in Verdict-Typo der jeweiligen Stufe, Kommentar in Body, ab Stufe 3 die graue Zeile in Small mit `tabular-nums`. Die Abrisslinie eskaliert mit: 1px gestrichelt Stahl (1), 2px gestrichelt Ocker (2), 3px gestrichelt Signalorange (3), 4px durchgezogen Belegrot (4).
+- **Verdict:** Überschrift in Verdict-Typo der jeweiligen Stufe, Kommentar in Body, darunter in jeder Stufe die graue Zeile (nur der erkannte Betrag) in Small mit `tabular-nums`. Die Abrisslinie eskaliert mit: 1px gestrichelt Stahl (1), 2px gestrichelt Ocker (2), 3px gestrichelt Signalorange (3), 4px durchgezogen Belegrot (4).
 
 ## Do's and Don'ts
 
