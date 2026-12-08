@@ -25,7 +25,7 @@ const oneOf = (texts: readonly string[], prefix = "") =>
 /** From the first start: enter a monthly net salary (defaults: 12 salaries, 40 h, Mo–Fr, 30 days, NRW). */
 async function setUpSalary(page: Page, net = "3000") {
   await page.getByLabel(t.settings.netLabelMonthly).fill(net);
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
 }
 
 const storageKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage));
@@ -86,7 +86,7 @@ test("Mehr Monatsgehälter machen die Stunde wertvoller", async ({ page }) => {
   await expect(summary(page)).toContainText("42.000,00 €");
 
   // 42.000 € / 1784 h = 23,54 €/h, so 600 € take fewer hours than with 12 salaries (3 Tage und 6 Stunden).
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByLabel(t.calculator.amountLabel).fill("600");
   await expect(result(page)).toContainText(t.verdict.level3Headline("3 Tage und 1 Stunde"));
 });
@@ -96,7 +96,7 @@ test("Jahresnetto rechnet wie das entsprechende Monatsnetto", async ({ page }) =
   // The slider only belongs to the monthly salary.
   await expect(page.getByLabel(t.settings.monthsLabel)).toBeHidden();
   await page.getByLabel(t.settings.netLabelYearly).fill("36000");
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByLabel(t.calculator.amountLabel).fill("600");
   await expect(result(page)).toContainText(t.verdict.level3Headline("3 Tage und 6 Stunden"));
 });
@@ -120,7 +120,7 @@ test("Der eingegebene Betrag übersteht einen Abstecher in die Einstellungen", a
   await setUpSalary(page);
   await page.getByLabel(t.calculator.amountLabel).fill("600");
   await page.getByRole("button", { name: t.app.navSettings }).click();
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(page.getByLabel(t.calculator.amountLabel)).toHaveValue("600");
 });
 
@@ -143,12 +143,35 @@ test("Das Nettofeld trägt in beiden Eingabearten ein Euro-Zeichen", async ({ pa
   await expect(sign).toBeVisible();
 });
 
+test("Erststart: Mit gültigen Gehaltsdaten führt ein Button zum Rechner und das Betragsfeld hat den Fokus", async ({ page }) => {
+  const toCalculator = page.getByRole("button", { name: t.settings.toCalculator });
+  await expect(toCalculator).toBeHidden();
+  await expect(page.getByLabel(t.calculator.amountLabel)).not.toBeFocused();
+
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await toCalculator.click();
+  await expect(page.getByRole("heading", { name: t.settings.title })).toBeHidden();
+  await expect(page.getByLabel(t.calculator.amountLabel)).toBeFocused();
+
+  // Also via the navigation, after a detour to the settings.
+  await page.getByRole("button", { name: t.app.navSettings, exact: true }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
+  await expect(page.getByLabel(t.calculator.amountLabel)).toBeFocused();
+});
+
+test("Mit gespeicherten Gehaltsdaten startet der Rechner ohne Fokus im Betragsfeld", async ({ page }) => {
+  await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
+  await page.reload();
+  await expect(page.getByLabel(t.calculator.amountLabel)).toBeVisible();
+  await expect(page.getByLabel(t.calculator.amountLabel)).not.toBeFocused();
+});
+
 test("Ungültige Gehaltsdaten zeigen Fehler und einen Hinweis im Rechner", async ({ page }) => {
   const net = page.getByLabel(t.settings.netLabelMonthly);
   await net.fill("abc");
   await net.blur();
   await expect(page.getByText(t.validation.netInvalid(t.settings.monthly))).toBeVisible();
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(result(page)).toContainText(t.calculator.settingsMissing);
 });
 
@@ -166,7 +189,7 @@ test("Zu viele Urlaubstage zeigen den Fehler in den Einstellungen und einen Hinw
   await expect(vacation).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("heading", { name: t.settings.summaryTitle(2026) })).toBeHidden();
 
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(result(page)).toContainText(t.calculator.settingsMissing);
 });
 
@@ -190,13 +213,13 @@ test("Wer Arbeitstage abwählt, bis ein Tag über 24 Stunden hätte, sieht den F
 
   await expect(page.getByText(t.validation.hoursPerDayTooMany)).toBeVisible();
   await expect(page.getByLabel(t.settings.weeklyHoursLabel)).toHaveAttribute("aria-invalid", "true");
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await expect(result(page)).toContainText(t.calculator.settingsMissing);
 });
 
 test("Erststart: Nach einem Abstecher in den Rechner bleiben nie berührte Felder ohne Fehler", async ({ page }) => {
   await page.getByLabel(t.settings.vacationLabel).fill("28");
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByRole("button", { name: t.app.navSettings }).click();
   await expect(page.getByText(t.validation.netMissing(t.settings.monthly))).toBeHidden();
 });
@@ -305,7 +328,7 @@ test("Auf dem Handy passt alles in die Breite", { tag: "@handy" }, async ({ page
   await page.getByText(t.settings.holidaysSummary(11, 8)).click();
   expect(await scrollsSideways()).toBe(false);
 
-  await page.getByRole("button", { name: t.app.navCalculator }).click();
+  await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
   await page.getByLabel(t.calculator.amountLabel).fill("1000000");
   await expect(result(page)).toHaveClass(/level-4/);
   expect(await scrollsSideways()).toBe(false);

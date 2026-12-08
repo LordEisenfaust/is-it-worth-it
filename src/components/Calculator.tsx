@@ -1,16 +1,23 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { pickFrom } from "../lib/random";
 import type { SettingsOutcome } from "../lib/settings";
 import { evaluateAmount } from "../lib/verdict";
 
 interface Props {
+  /** Changes whenever the app switches to the calculator; the amount field then takes the focus. */
+  focusRequest: number;
   /** The evaluated Gehaltsdaten; their details are shown in the settings, not here. */
   outcome: SettingsOutcome;
 }
 
-export function Calculator({ outcome }: Props) {
+export function Calculator({ focusRequest, outcome }: Props) {
   const [amountText, setAmountText] = useState("");
+  const amountRef = useRef<HTMLInputElement>(null);
+  // 0 is the page load: no focus then, so a phone does not open its keyboard unasked.
+  useEffect(() => {
+    if (focusRequest > 0) amountRef.current?.focus();
+  }, [focusRequest]);
   // A different nudge on every page load; stays the same while the page is open.
   const [emptyPrompt] = useState(() => pickFrom(t.calculator.emptyPrompts));
 
@@ -24,6 +31,7 @@ export function Calculator({ outcome }: Props) {
           <label htmlFor="amount">{t.calculator.amountLabel}</label>
           <div className="input-affix">
             <input
+              ref={amountRef}
               id="amount"
               type="text"
               inputMode="decimal"

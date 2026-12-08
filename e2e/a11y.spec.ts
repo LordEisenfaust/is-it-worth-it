@@ -49,7 +49,7 @@ for (const theme of themes) {
 
     test("Rechner: Leerzustand, Fehler und alle vier Stufen", async ({ page }) => {
       await page.getByLabel(t.settings.netLabelMonthly).fill("3000");
-      await page.getByRole("button", { name: t.app.navCalculator }).click();
+      await page.getByRole("button", { name: t.app.navCalculator, exact: true }).click();
       const amount = page.getByLabel(t.calculator.amountLabel);
       const status = page.locator("#calc-status");
       await expect(amount).toBeVisible();
