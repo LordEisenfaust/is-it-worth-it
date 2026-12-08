@@ -21,6 +21,10 @@ describe("splitWorkTime (8 h pro Tag)", () => {
     expect(splitWorkTime(6.1 * 8, 8)).toEqual({ unit: "days", text: "6\u00a0Arbeitstage und 1\u00a0Stunde", days: 6 });
     expect(text(8)).toBe("1\u00a0Arbeitstag");
     expect(text(29.7)).toBe("3\u00a0Arbeitstage und 6\u00a0Stunden");
+    // Ab drei Ziffern darf die Einheit in die nächste Zeile, sonst läuft die Überschrift auf kleinen Handys über.
+    expect(text(99 * 8)).toBe("99\u00a0Arbeitstage");
+    expect(text(100 * 8)).toBe("100 Arbeitstage");
+    expect(text(2066 * 8 + 1)).toBe("2.066 Arbeitstage und 1\u00a0Stunde");
     expect(text(10)).toBe("1\u00a0Arbeitstag und 2\u00a0Stunden");
   });
 

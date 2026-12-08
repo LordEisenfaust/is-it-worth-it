@@ -29,10 +29,15 @@ export function formatHoursPerDay(hours: number): string {
   return twoDecimals.format(hours);
 }
 
-/** Number and unit with a no-break space, so a line never ends on the bare number ("4 / Stunden"). */
+/**
+ * Number and unit, held together by a no-break space so a line never ends on the bare number ("4 / Stunden").
+ * From three digits on the pair is wider than a small phone's verdict line ("999 Arbeitstage" at 320px), so there the
+ * unit may move to the next line instead of running off the screen.
+ */
 function count(value: number, singular: string, plural: string): string {
   const text = number.format(value);
-  return `${text}\u00a0${text === "1" ? singular : plural}`;
+  const glue = value < 100 ? "\u00a0" : " ";
+  return `${text}${glue}${text === "1" ? singular : plural}`;
 }
 
 /** "6 Arbeitstage und 1 Stunde"; the smaller unit is left out when it is zero. */

@@ -129,6 +129,22 @@ test("Screenreader hören das Urteil erst nach einer Tipp-Pause, mit „Fertig�
   await expect(announce).toHaveText(t.validation.amountInvalid);
 });
 
+test("Der nächste Preis ersetzt den letzten: Antippen markiert den alten Betrag", async ({ page }) => {
+  await setUpSalary(page);
+  const amount = page.getByLabel(t.calculator.amountLabel);
+  await amount.fill("1599");
+  await amount.press("Enter");
+  await expect(amount).not.toBeFocused();
+
+  await amount.click();
+  await expect
+    .poll(() => amount.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]))
+    .toEqual([0, 4]);
+  await page.keyboard.type("60");
+  await expect(amount).toHaveValue("60");
+  await expect(result(page)).toHaveClass(/level-2/);
+});
+
 test("Ein Minus bekommt einen eigenen Hinweis", async ({ page }) => {
   await setUpSalary(page);
   await page.getByLabel(t.calculator.amountLabel).fill("-49,99");
@@ -457,6 +473,14 @@ test("Auf dem Handy passt alles in die Breite", { tag: "@handy" }, async ({ page
   await page.getByLabel(t.calculator.amountLabel).fill("1000000");
   await expect(result(page)).toHaveClass(/level-4/);
   expect(await scrollsSideways()).toBe(false);
+
+  // The smallest phones, with amounts whose working days run to many digits ("2.066 Arbeitstage", "49.554 …").
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const value of ["50000", "1000000", "999999999999"]) {
+    await page.getByLabel(t.calculator.amountLabel).fill(value);
+    await expect(result(page)).toHaveClass(/level-4/);
+    expect(await scrollsSideways()).toBe(false);
+  }
 });
 
 test("Ist als App installierbar: Manifest und Symbole sind erreichbar", { tag: "@einmal" }, async ({ page, request }) => {

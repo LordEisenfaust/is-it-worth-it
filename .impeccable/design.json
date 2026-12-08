@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T18:59:12.832Z",
+  "generatedAt": "2026-12-08T19:08:20.552Z",
   "title": "Design System: Lohnt es?",
   "extensions": {
     "colorMeta": {
@@ -200,19 +200,19 @@
       },
       "verdict-1": {
         "displayName": "Verdict Stufe 1",
-        "purpose": "Überschrift des Urteils auf Stufe 1; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
+        "purpose": "Überschrift des Urteils auf Stufe 1; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit bis zwei Ziffern mit geschütztem Leerzeichen verbunden, overflow-wrap: break-word als Sicherung."
       },
       "verdict-2": {
         "displayName": "Verdict Stufe 2",
-        "purpose": "Überschrift des Urteils auf Stufe 2; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
+        "purpose": "Überschrift des Urteils auf Stufe 2; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit bis zwei Ziffern mit geschütztem Leerzeichen verbunden, overflow-wrap: break-word als Sicherung."
       },
       "verdict-3": {
         "displayName": "Verdict Stufe 3",
-        "purpose": "Überschrift des Urteils auf Stufe 3; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
+        "purpose": "Überschrift des Urteils auf Stufe 3; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit bis zwei Ziffern mit geschütztem Leerzeichen verbunden, overflow-wrap: break-word als Sicherung."
       },
       "verdict-4": {
         "displayName": "Verdict Stufe 4",
-        "purpose": "Überschrift des Urteils auf Stufe 4; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit mit geschütztem Leerzeichen verbunden."
+        "purpose": "Überschrift des Urteils auf Stufe 4; wächst mit der Stufe, immer die größte Schrift. text-wrap: balance, Zahl und Einheit bis zwei Ziffern mit geschütztem Leerzeichen verbunden, overflow-wrap: break-word als Sicherung."
       }
     },
     "shadows": [],

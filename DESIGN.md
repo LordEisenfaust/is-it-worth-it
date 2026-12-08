@@ -205,7 +205,7 @@ Kühles Graphit und Papiergrau tragen alles, ein Signalorange und eine vierstufi
 **Character:** Die Schrift des Geräts, ohne Ladezeit und ohne Eigenwillen, wie der Drucker an der Kasse. Ausdruck kommt aus Gewicht (600/700), nicht aus der Schriftart.
 
 ### Hierarchy
-- **Verdict** (700, 1.375–2.125rem je Stufe, 1.15, leicht negative Laufweite, `text-wrap: balance`): die Überschrift des Urteils, das lauteste Textelement der App, schon ab Stufe 1 größer als alles andere. Zahl und Einheit sind durch ein geschütztes Leerzeichen verbunden („4 Stunden“ bricht nie um). Fließtext (`p`) setzt `text-wrap: pretty`, damit kein Wort allein in der letzten Zeile steht.
+- **Verdict** (700, 1.375–2.125rem je Stufe, 1.15, leicht negative Laufweite, `text-wrap: balance`): die Überschrift des Urteils, das lauteste Textelement der App, schon ab Stufe 1 größer als alles andere. Zahl und Einheit sind bis zu zwei Ziffern durch ein geschütztes Leerzeichen verbunden („4 Stunden“ bricht nie um); ab drei Ziffern darf die Einheit in die nächste Zeile („2.066 / Arbeitstage“), sonst läuft die Überschrift bei 320px über. Als letzte Sicherung bricht `overflow-wrap: break-word` eine zu lange Zahl. Fließtext (`p`) setzt `text-wrap: pretty`, damit kein Wort allein in der letzten Zeile steht.
 - **Headline** (700, 1.25rem, 1.2): nur der App-Name „Lohnt es?“ im Kopf, daneben bzw. darunter der Untertitel in Small.
 - **Title** (700, 1.2rem, 1.2): Kartenüberschriften („Rechner“, „Gehaltsdaten“, „Datenschutz“). Eine dritte Stufe (h3, 1rem) gibt es für Unterabschnitte.
 - **Body** (400, 1rem, 1.5): Fließtext, Kommentare, Eingaben.
@@ -265,7 +265,7 @@ Robust und direkt: klare Kanten, kräftige Beschriftung, große Touch-Ziele, kei
 ### Inputs / Fields
 - **Style:** volle Breite, 1px Stahlrand, Papiergrau-Hintergrund, 0.5rem Radius, Innenabstand 0.6rem × 0.7rem, Schrift erbt die Systemschrift. Selects sehen gleich aus.
 - **Einheit:** Das „€“ sitzt rechts im Feld (verblasste Tinte, klickdurchlässig), das Feld bekommt dafür 2.2rem Innenabstand rechts.
-- **Focus:** 3px-Ring in gebranntem Orange.
+- **Focus:** 3px-Ring in gebranntem Orange. Das Betragsfeld markiert beim Antippen seinen Inhalt, damit der nächste Preis den letzten ersetzt (wer per Tab kommt und tippt, behält den Cursor).
 - **Error:** Rahmen in Belegrot (`aria-invalid="true"`), Fehlertext darunter in 0.9rem Belegrot.
 - **Slider:** native Range mit `accent-color` gebranntes Orange, Wert steht im Label („Monatsgehälter pro Jahr: 12“).
 

@@ -267,6 +267,8 @@ button.danger {
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-wrap: balance;
+  /* Last resort for a number too long for the line ("20.648.148.148"): break it rather than overflow the card. */
+  overflow-wrap: break-word;
   margin-bottom: 0.5rem;
 }
 
